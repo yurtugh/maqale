@@ -94,6 +94,7 @@ const { launch } = require('./launch.cjs')
     await act('close')
     console.log('import blocked', await p.evaluate(() => window.maqale.read('https://127.0.0.1/')))
     await act('library')
+    await act('translateToggle')
     await p.fill('#links', 'https://www.iana.org/domains/reserved')
     await act('import')
     await p.waitForFunction(

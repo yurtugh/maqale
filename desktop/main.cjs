@@ -53,6 +53,34 @@ handle('read', async (url) => {
     reading--
   }
 })
+let translationJob
+handle('terjiman', async () => (await (await import('./translate.mjs')).terjiman()).info)
+handle('translate', async (input) => {
+  if (!input || typeof input.id !== 'string' || !/^[a-z0-9-]{1,80}$/i.test(input.id))
+    throw Error('Invalid article.')
+  const { translate } = await import('./translate.mjs')
+  if (translationJob) throw Error('Wait for the previous translation to finish.')
+  const ctl = new AbortController()
+  translationJob = { id: input.id, ctl }
+  const target = win.webContents
+  try {
+    return await translate(input, {
+      signal: ctl.signal,
+      progress: (data) => {
+        if (!target.isDestroyed()) target.send('translationProgress', { id: input.id, ...data })
+      },
+    })
+  } catch (err) {
+    if (ctl.signal.aborted) return { cancelled: true }
+    if (err.code === 'ENOENT') throw Error('Install Codex CLI and sign in to ChatGPT.')
+    throw err
+  } finally {
+    translationJob = null
+  }
+})
+handle('stopTranslation', (id) => {
+  if (id === translationJob?.id) translationJob?.ctl.abort()
+})
 handle('status', async () => {
   try {
     let { stdout, stderr } = await run('codex', ['login', 'status'], { timeout: 6000 })
@@ -163,13 +191,13 @@ function create() {
     } catch {}
     return { action: 'deny' }
   })
-  win.once('ready-to-show', () => win.show())
+  win.once('ready-to-show', () => (smoke ? win.showInactive() : win.show()))
   win.on('close', (e) => {
-    if (job && !smoke) {
+    if ((job || translationJob) && !smoke) {
       const choice = dialog.showMessageBoxSync(win, {
         type: 'question',
-        message: 'Artwork is still being generated',
-        detail: 'Closing Maqale stops generation. Completed images are saved.',
+        message: 'Codex is still working',
+        detail: 'Closing stops active jobs. Your source text and completed images are saved.',
         buttons: ['Keep working', 'Stop and close'],
         defaultId: 0,
         cancelId: 0,
@@ -179,6 +207,7 @@ function create() {
   })
   win.on('closed', () => {
     job?.abort()
+    translationJob?.ctl.abort()
     win = null
   })
   win.loadFile(page)

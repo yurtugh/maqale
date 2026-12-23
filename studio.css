@@ -489,3 +489,105 @@ dialog:has(#compare.insideGrid) #actions {
 #fields .promptLayout textarea {
   scrollbar-width: thin;
 }
+#modeNote {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#modeNote button {
+  color: var(--copy);
+  padding: 5px 7px;
+}
+#modeNote button[aria-pressed='true'],
+.translatedNote,
+.termPair svg,
+#terjimanStatus b {
+  color: var(--light);
+}
+#modeNote button svg {
+  color: inherit;
+}
+.autoSwitch {
+  display: block;
+  width: 25px;
+  height: 15px;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--stroke);
+}
+[aria-pressed='true'] .autoSwitch {
+  background: var(--accent);
+}
+.autoSwitch:after {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  background: var(--surface);
+  border-radius: 50%;
+}
+[aria-pressed='true'] .autoSwitch:after {
+  transform: translateX(10px);
+}
+.translationRow .processing {
+  width: 94px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0/50% 100% no-repeat var(--alt);
+  animation: run 2s ease infinite alternate;
+}
+.translationRow .processing + .ghost {
+  margin-left: 0;
+}
+.badge.designed {
+  color: var(--light);
+}
+.dot.designed {
+  background: currentColor;
+}
+.translatedNote,
+#terjimanStatus b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.translatedNote svg,
+#terjimanStatus svg {
+  width: 16px;
+  height: 16px;
+}
+#sourcepane .translatedNote,
+#sourcepane .translateDraft {
+  margin: 8px 0 12px;
+}
+#sourcepane h4 {
+  margin: 14px 0 5px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+#sourcepane .termPair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.termPair svg {
+  height: 13px;
+  width: 13px;
+}
+.termPair b {
+  font: 18px Kitab;
+}
+#terjimanStatus {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--input);
+  border-radius: 11px;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
