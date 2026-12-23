@@ -41,6 +41,7 @@ const collections = {
 }
 const series = (id) => Object.keys(collections).find((n) => collections[n].includes(id)) || 'Military'
 const defaults = {
+  autoTranslate: true,
   size: 100,
   interior: 0,
   palette: 8,
@@ -152,6 +153,7 @@ function previewPalette() {
 const sections = {
   appearance: ['palette', 'Appearance'],
   magazine: ['book-open', 'New articles'],
+  translation: ['languages', 'Translation'],
   generation: ['sparkles', 'ImageGen'],
   library: ['hard-drive', 'Library'],
 }
@@ -235,6 +237,8 @@ function preferencesView(section = 'appearance') {
       '</div></div>' +
       prefToggle('brand', 'Show YURTUGH branding', defaults.brand) +
       '<p>New covers vary automatically. Use Shuffle or Customize in Design to change one.</p>'
+  } else if (section === 'translation') {
+    panel = translationSettings()
   } else if (section === 'generation') {
     panel =
       '<h3>ImageGen</h3><div id="accountLine">' +
@@ -282,6 +286,7 @@ function preferencesView(section = 'appearance') {
       '</div></div>',
     btn('close', 'Done', 'white'),
   )
+  updateLanguageStatus()
   if ($('#accountLine'))
     window.maqale?.status().then((r) => {
       let line = $('#accountLine')
@@ -312,6 +317,7 @@ function preferencesView(section = 'appearance') {
               : control.value
         if (k === 'palette') $('#defaultstrip').innerHTML = strip(defaults.palette)
         saveDefaults()
+        if (k === 'autoTranslate') showTranslationMode()
       }),
   )
 }

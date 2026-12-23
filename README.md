@@ -2,6 +2,10 @@
 
 Maqale is an Apple Silicon Mac app for creating Uyghur and English magazine articles. Import public HTTPS links or local files, review the extracted text, and edit the article before choosing a cover, interior layout and print palette. Drafts live in the app’s local Library. Use Settings → Library to back up drafts or import a prototype backup.
 
+Link import defaults to **Import & translate**. Codex receives cleaned text, language guidance and matching glossary entries. Maqale reads the shared Terjiman glossary and the language sections of the installed Terjiman skill on each run. It does not write back. If those local resources are absent, the Translation settings show the fallback. Use Original only to skip Codex.
+
+A single translated article opens in Design. With several links, the queue shows results as they finish. The original stays visible in Text. Repeating a completed translation makes a copy. On cancellation, interruption or a validation error, the original is available for retry. Short articles use a translation request and a separate proofreading request. Longer articles are split at paragraph boundaries when possible, carrying terms forward. The article translator checks structure and numbers, and can request another correction. Human review remains important before publication.
+
 Cover studio proposes an environmental view, a subject study and a close detail. Review the editable article excerpts and the actual prompts before generating. Each option runs a separate Codex ImageGen request using the signed-in CLI. Generation can take several minutes. The original PNG files and briefs are saved in Documents/Maqale/Artwork. A draft keeps the latest set of options and its selected photo. Inspect lettering clearance, faces, uniforms and insignia before publishing.
 
 ## Development
@@ -19,6 +23,9 @@ To package the Mac build, ensure Electron has initialized with `node -p "require
 - `node tests/choices.cjs` uses local Airborne images to replay three responses and checks selection, backup and restore. It needs the local examples.
 - `node tests/package.cjs` checks the packaged Mac build with a temporary profile.
 - `node tests/live-art.mjs` explicitly sends the demonstration brief and sample excerpts to Codex for three new images. This uses the account’s ImageGen allowance. It is separate from automated tests.
+
+- `node --test tests/translation.mjs` checks glossary matching, batching and translation validation. `node tests/translation-ui.cjs` covers recovery without a subscription call.
+- `node tests/live-translation.cjs` uses the signed-in Codex subscription to translate and proofread an IANA page.
 
 ## Editorial references
 

@@ -1,5 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('maqale', {
+  translate: (article) => ipcRenderer.invoke('translate', article),
+  terjiman: () => ipcRenderer.invoke('terjiman'),
+  stopTranslation: (id) => ipcRenderer.invoke('stopTranslation', id),
+  onTranslationProgress: (cb) => ipcRenderer.on('translationProgress', (_, progress) => cb(progress)),
   read: (url) => ipcRenderer.invoke('read', url),
   generate: (prompt) => ipcRenderer.invoke('generate', prompt),
   cancel: () => ipcRenderer.invoke('cancel'),

@@ -138,6 +138,10 @@ async function init() {
   recoverDrafts()
   for (let x of docs) {
     if (x.id === 'sample') x.sampleArt = true
+    if (x.translating) {
+      translationFailure(x, 'Translation interrupted. Retry from saved text.')
+      persist(x, true)
+    }
     if (x.reading) {
       x.reading = false
       x.error = 'Import interrupted. Retry to continue.'
@@ -515,7 +519,8 @@ function extract(html, url = '') {
     ? new DOMParser().parseFromString(parsed.content, 'text/html').body
     : doc.querySelector('article,main')
   if (!root) throw Error('No article body found. Paste the text instead.')
-  title = title || parsed?.title || doc.title.split(/ [|–—] /)[0] || ''
+  title =
+    title || parsed?.title || doc.title.split(/ [|–—] /)[0] || (url ? new URL(url).hostname : 'Untitled')
   let lines = [],
     trailing = false
   for (let node of root.querySelectorAll('p,h1,h2,h3,h4,li,blockquote,figcaption,pre')) {
@@ -549,6 +554,10 @@ function extract(html, url = '') {
   if (body.length < 35) throw Error('Too little readable text. Paste the article or try a saved page.')
   return {
     title: title.slice(0, 220),
+    sourceLanguage: (doc.documentElement.lang || parsed?.lang || '')
+      .toLowerCase()
+      .split(/[-_]/)[0]
+      .slice(0, 3),
     body,
     subtitle: '',
     source: url,
@@ -1031,12 +1040,23 @@ function prefs() {
 }
 const get = (id) => docs.find((x) => x.id === id) || ex.find((x) => x.id === id)
 const state = (x) =>
-  x.error ? 'fail' : x.reading ? 'working' : x.pending ? 'pending' : x.ready ? 'ready' : 'draft'
+  x.error || x.translationError
+    ? 'fail'
+    : x.reading || x.translating
+      ? 'working'
+      : x.arrived
+        ? 'designed'
+        : x.pending
+          ? 'pending'
+          : x.ready
+            ? 'ready'
+            : 'draft'
 const pretty = (x) => x.label || x.title || 'Untitled article'
 const labelsFor = {
   fail: 'Failed',
   working: 'Importing',
   pending: 'Needs review',
+  designed: 'Ready to design',
   draft: 'Draft',
   ready: 'Ready',
 }
@@ -1046,7 +1066,7 @@ const tag = (x) =>
   '"><i class="dot ' +
   state(x) +
   '"></i>' +
-  labelsFor[state(x)] +
+  (x.translating ? 'Translating' : x.translationError ? 'Translation stopped' : labelsFor[state(x)]) +
   '</span>'
 const host = (x) => {
   try {
@@ -1059,8 +1079,8 @@ const shortDate = (x) =>
   x.time ? new Date(x.time).toLocaleDateString('en', { month: 'short', day: 'numeric' }) : ''
 const dir = (s) => (rtl(s) ? 'rtl' : 'ltr')
 const chosen = () => docs.filter((x) => !x.archived)
-const queue = () => chosen().filter((x) => x.pending || x.error || x.reading)
-const active = () => chosen().filter((x) => !x.error && !x.reading)
+const queue = () => chosen().filter((x) => x.pending || x.error || x.reading || x.translating || x.arrived)
+const active = () => chosen().filter((x) => !x.error && !x.reading && !x.translating)
 const heading = { library: 'Library', queue: 'Import queue', favorites: 'Favorites', archive: 'Archive' }
 const action = (a, label, i, cls = 'ghost') => btn(a, icon(i) + label, cls)
 const docTitle = (x) => '<b dir="' + dir(pretty(x)) + '" class="cardtitle">' + esc(pretty(x)) + '</b>'
@@ -1120,7 +1140,23 @@ function recoverDrafts() {
                 : k === 'ready' || k === 'pending'
                   ? !!fields[k]
                   : clean[k]
-      } else x = { ...clean, id, time: fields.time, pending: !!fields.pending }
+        if (fields.translation || fields.translating || fields.translationError) {
+          Object.assign(x, translationData(fields), {
+            original: clean.original,
+            translating: !!fields.translating,
+            translationError: String(fields.translationError || ''),
+            reading: false,
+          })
+        }
+      } else
+        x = {
+          ...clean,
+          id,
+          time: fields.time,
+          pending: !!fields.pending,
+          translating: !!fields.translating,
+          translationError: String(fields.translationError || ''),
+        }
       persist(x, true, true)
     } catch {}
   }
@@ -1233,22 +1269,28 @@ function home(where = 'library') {
   window.scrollTo(0, 0)
   $('#libtitle').textContent = heading[mode]
   $('#ingest').hidden = !['library', 'queue'].includes(mode)
-  $('#modeNote').innerHTML = local ? '' : btn('storage', 'Offline library · Import options')
+  showTranslationMode()
   refresh()
 }
 function refresh() {
   if (!document.body.classList.contains('home')) return
   rail()
   const q = queue(),
-    n = q.filter((x) => x.pending).length,
-    failed = q.filter((x) => x.error).length,
-    running = q.filter((x) => x.reading).length
+    n = q.filter((x) => x.pending && !x.translationError).length,
+    done = q.filter((x) => x.arrived).length,
+    failed = q.filter((x) => x.error || x.translationError).length,
+    running = q.filter((x) => x.reading || x.translating).length
   $('#strip').innerHTML =
     mode === 'library' && q.length
       ? '<div class="qrow">' +
         icon('layers') +
         '<div class="qitem"><b>Import queue</b><small>' +
-        [running ? running + ' importing' : '', n ? n + ' to review' : '', failed ? failed + ' failed' : '']
+        [
+          running ? running + ' in progress' : '',
+          done ? done + ' ready to design' : '',
+          n ? n + ' to review' : '',
+          failed ? failed + ' failed' : '',
+        ]
           .filter(Boolean)
           .join(' · ') +
         '</small></div>' +
@@ -1257,10 +1299,19 @@ function refresh() {
       : ''
   showList()
 }
+function filterState(x) {
+  return mode === 'queue' ? state(x) : x.translationError ? 'pending' : x.arrived ? 'draft' : state(x)
+}
 function statusFilters(list) {
   const names =
     mode === 'queue'
-      ? { all: 'All', pending: 'Needs review', fail: 'Failed', working: 'Importing' }
+      ? {
+          all: 'All',
+          working: 'In progress',
+          designed: 'Ready to design',
+          pending: 'Needs review',
+          fail: 'Failed',
+        }
       : { all: 'All', draft: 'Drafts', pending: 'Needs review', ready: 'Ready' }
   const seg =
     '<div class="switch">' +
@@ -1268,7 +1319,7 @@ function statusFilters(list) {
       .map(([k, label]) =>
         btn(
           'filter:' + k,
-          label + '<small>' + list.filter((x) => k === 'all' || state(x) === k).length + '</small>',
+          label + '<small>' + list.filter((x) => k === 'all' || filterState(x) === k).length + '</small>',
           '',
           pressed(k === filter),
         ),
@@ -1308,7 +1359,8 @@ function statusFilters(list) {
 }
 function showList() {
   let term = $('#query').value.trim().toLowerCase(),
-    matches = (x) => [x.title, x.label, x.source, x.subtitle, x.body].join(' ').toLowerCase().includes(term)
+    matches = (x) =>
+      [x.title, x.label, x.sourceTitle, x.source, x.subtitle, x.body].join(' ').toLowerCase().includes(term)
   let list =
     mode === 'queue'
       ? queue()
@@ -1318,7 +1370,7 @@ function showList() {
   list = list.filter(matches)
   statusFilters(list)
   let visible = list
-    .filter((x) => filter === 'all' || state(x) === filter)
+    .filter((x) => filter === 'all' || filterState(x) === filter)
     .sort((a, b) =>
       order === 'title'
         ? pretty(a).localeCompare(pretty(b))
@@ -1385,6 +1437,30 @@ function showList() {
   }
 }
 function queueRow(x) {
+  if (x.translating || x.translationError || x.arrived) {
+    const busy = x.translating,
+      bad = !!x.translationError
+    const status = x.stopping ? 'Stopping…' : x.phase || 'Queued'
+    return (
+      '<div class="qrow translationRow">' +
+      icon(busy ? 'languages' : bad ? 'circle-alert' : 'book-open') +
+      '<div class="qitem">' +
+      docTitle(x) +
+      '<small>' +
+      esc(busy ? status : bad ? x.translationError : x.sourceTitle || x.source || 'Uyghur') +
+      '</small></div>' +
+      (busy
+        ? '<span class="processing"></span>' +
+          btn('stopTranslation:' + x.id, 'Cancel', 'ghost', x.stopping ? 'disabled' : '')
+        : bad
+          ? btn('sourceOnly:' + x.id, 'Open source', 'ghost') +
+            btn('retryTranslation:' + x.id, 'Retry translation', 'white')
+          : tag(x) + btn('load:' + x.id, 'Design' + icon('arrow-right'), 'white')) +
+      (busy ? '' : ib('archive:' + x.id, 'archive', 'Archive')) +
+      '</div>'
+    )
+  }
+
   return (
     '<div class="qrow">' +
     icon(x.error ? 'circle-alert' : x.reading ? 'clock-3' : 'file-text') +
@@ -1485,9 +1561,14 @@ function storage() {
 }
 function launch(x, write = false) {
   designTab = 'cover'
-  if (!x) return
+  if (!x || x.translating || x.reading) return
+  openAfter = ''
   flush()
   close()
+  if (x.arrived) {
+    x.arrived = false
+    persist(x, true)
+  }
   if (x.example) {
     let label = x.label
     x = cloneDoc(x)
@@ -1541,8 +1622,11 @@ function writeView() {
       ? '<a href="' + esc(source) + '" target="_blank" rel="noreferrer">' + esc(source) + '</a>'
       : esc(source || (d.demoCopy ? 'Example copy' : 'Local text'))) +
     '</p>' +
+    translationPanel(d) +
     (d.original
-      ? '<details open><summary>Extracted text</summary><p dir="' +
+      ? '<details open><summary>Original text</summary>' +
+        (d.sourceTitle ? '<h4 dir="auto">' + esc(d.sourceTitle) + '</h4>' : '') +
+        '<p dir="' +
         dir(d.original) +
         '">' +
         esc(d.original) +
@@ -1674,6 +1758,19 @@ async function pump() {
           error: '',
         })
         if (x.lang === 'ug') x.pos = 'right'
+        if (x.translateOnImport) {
+          if ((item.sourceLanguage === 'ug' && rtl(item.body)) || isUyghurText(item.body)) {
+            Object.assign(x, {
+              pending: false,
+              lang: 'ug',
+              direction: 'ug',
+              pos: 'right',
+              sourceTitle: x.title,
+            })
+            finishTranslation(x)
+          } else queueTranslation(x)
+          continue
+        }
       } catch (e) {
         x.error = e.name === 'Error' ? e.message : 'Could not read this page. Try pasting text.'
         x.reading = false
@@ -1710,14 +1807,26 @@ function enqueue() {
       match = existing
       continue
     }
-    persist({ ...blank(), source, reading: true, title: host({ source }) }, false, true)
+    const x = {
+      ...blank(),
+      source,
+      reading: true,
+      translateOnImport: defaults.autoTranslate,
+      title: host({ source }),
+    }
+    openAfter = rows.length === 1 && defaults.autoTranslate ? x.id : ''
+    persist(x, false, true)
   }
   $('#links').value = ''
   growLinks()
   home('queue')
   if (duplicate === 1 && rows.length === 1) {
     if (match.archived) return itemInfo(match)
-    if (!match.error && !match.reading)
+    if (match.translating || match.reading) {
+      openAfter = match.id
+      return notice('This article is already in progress.')
+    }
+    if (!match.error && !match.translationError)
       return popup(
         'Already in your library',
         opt('load:' + match.id, 'book-open', pretty(match), 'Open the existing article'),
@@ -1754,7 +1863,7 @@ function bulk() {
   try {
     for (let id of selected) {
       let x = get(id)
-      if (!x || x.error || !x.body.trim() || !x.title.trim() || x.pending)
+      if (!x || x.error || x.translating || !x.body.trim() || !x.title.trim() || x.pending)
         return notice('Finish reviewing selected articles before export.')
       d = x
       artURLs()
@@ -1787,6 +1896,8 @@ function cleanDraft(o) {
   let x = {
     ...blank(),
     ...extras(o),
+    ...translationData(o),
+    sourceLanguage: String(o.sourceLanguage || '').slice(0, 3),
     title: o.title,
     body: o.body,
     subtitle: String(o.subtitle || '').slice(0, 135),
@@ -1843,7 +1954,10 @@ function merge(items) {
       fav: !!o.fav,
       archived: !!o.archived,
       ready: !!o.ready,
-      pending: !!o.pending,
+      pending: !!o.pending || !!o.translating,
+      translationError: o.translating
+        ? 'Translation interrupted. Retry from saved text.'
+        : String(o.translationError || ''),
       label: String(o.label || ''),
       time: Number(o.time) || Date.now(),
       error: o.reading ? 'Import interrupted. Retry to continue.' : String(o.error || ''),
@@ -1919,6 +2033,18 @@ drop.ondrop = (e) => {
   }
 }
 function libraryAction(fn, val, button) {
+  if (
+    [
+      'translateToggle',
+      'translationPrefs',
+      'translateDraft',
+      'translateCopy',
+      'retryTranslation',
+      'stopTranslation',
+      'sourceOnly',
+    ].includes(fn)
+  )
+    return languageAction(fn, val)
   let x = val ? get(val) : d
   switch (fn) {
     case 'nav':
@@ -2062,6 +2188,7 @@ function libraryAction(fn, val, button) {
       flush()
       if (valid()) {
         d.pending = false
+        d.translationError = ''
         persist()
         if (fn === 'approveNext') nextReview()
         else designView()

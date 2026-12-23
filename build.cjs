@@ -20,7 +20,7 @@ for (const n of 'link-2 clipboard arrow-right file-text book-open columns-2 stre
 let script = buildSync({
   stdin: {
     contents: read('main.js').replace('/*DESIGN*/', () =>
-      ['design.js', 'interiors.js', 'preferences.js', 'studio.js'].map(read).join('\n'),
+      ['design.js', 'interiors.js', 'preferences.js', 'studio.js', 'translation.js'].map(read).join('\n'),
     ),
     resolveDir: process.cwd(),
     loader: 'js',
