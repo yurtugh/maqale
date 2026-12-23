@@ -1,0 +1,44 @@
+{
+  "name": "maqale",
+  "productName": "Maqale",
+  "description": "An article and magazine studio for YURTUGH",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "yurtugh",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node tests/smoke.cjs",
+    "pack": "npm run build && node desktop/icon.cjs && electron-builder --mac dir --arm64"
+  },
+  "devDependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "lucide-static": "^1.95.0",
+    "playwright-core": "^1.64.0",
+    "prettier": "^3.10.3"
+  },
+  "build": {
+    "appId": "com.yurtugh.maqale",
+    "productName": "Maqale",
+    "files": [
+      "desktop/*.cjs",
+      "desktop/*.mjs",
+      "!desktop/icon.cjs",
+      "!desktop/sign.cjs",
+      "out/index.html"
+    ],
+    "afterPack": "desktop/sign.cjs",
+    "mac": {
+      "icon": "out/icon.icns",
+      "identity": null,
+      "category": "public.app-category.productivity"
+    },
+    "electronDist": "node_modules/electron/dist"
+  }
+}

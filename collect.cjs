@@ -1,0 +1,47 @@
+const fs = require('node:fs'),
+  read = (f) => fs.readFileSync(f, 'utf8')
+const dir = process.env.HOME + '/Documents/',
+  vault = dir + 'obsidian/02 - Areas/Military/',
+  mag = vault + 'YURTUGH Magazine/source/',
+  air = mag + 'airborne-static-line/',
+  brand = vault + 'YURTUGH Brandbook/assets/'
+const uri = (f, t = 'image/jpeg') => 'data:' + t + ';base64,' + fs.readFileSync(f).toString('base64')
+const master = vault + 'YURTUGH Magazine/skill/uyghur-military-magazine/',
+  mUri = (f) => uri(master + 'assets/' + f, 'image/svg+xml')
+const combinations = [...read(master + 'assets/cover_gen_example.py').matchAll(/\d+:dict\((.+?)\)/g)].map(
+  (m) => [...m[1].matchAll(/='([^']+)'/g)].map((v) => v[1]),
+)
+if (combinations.length !== 15 || combinations.some((a) => a.length !== 6))
+  throw Error('Recheck cover master')
+fs.mkdirSync('assets', { recursive: true })
+for (const name of ['06.jpg', '07.jpg', 'power.jpg', 'highland.jpg', 'excerpts.json']) {
+  if (!fs.existsSync('assets/' + name)) fs.copyFileSync('../prototype-work/' + name, 'assets/' + name)
+}
+let img = {
+  power: uri('assets/power.jpg'),
+  highland: uri('assets/highland.jpg'),
+  mk: mUri('logo-mark.svg'),
+  wm: mUri('logo-word.svg'),
+  onDark: uri(brand + 'logo/svg/yurtugh-primary-on-dark-horizontal.svg', 'image/svg+xml'),
+  industry: uri('assets/07.jpg'),
+  field: uri('assets/06.jpg'),
+  sky: uri(air + 'cover_art.jpg'),
+  cabin: uri(air + 'back_art.jpg'),
+  city: uri(mag + 'liberation-2-years/img/cover.jpg'),
+  shield: uri(brand + 'logo/svg/yurtugh-primary-horizontal.svg', 'image/svg+xml'),
+}
+let fonts = Object.entries({
+  KitabTom: master + 'fonts/alkatip.ttf',
+  Yazma: master + 'fonts/yazma.ttf',
+  Tor: dir + 'Terjiman/app/renderer/fonts/ui/alkatip-tor.ttf',
+  TorBold: dir + 'Terjiman/app/renderer/fonts/ui/alkatip-tor-tom.ttf',
+  Kitab: dir + 'font/ALKATIP Kitab.TTF',
+  Basma: dir + 'font/ALKATIPBasmaTom.ttf',
+  Display: air + 'serqut.ttf',
+  Utuq: mag + 'liberation-2-years/utuq.ttf',
+})
+  .map(([k, v]) => '@font-face{font-family:' + k + ';src:url(' + uri(v, 'font/ttf') + ')}')
+  .join('')
+
+const camo = uri(mag + 'article-01/camo_bg.png', 'image/png')
+fs.writeFileSync('assets/master.json', JSON.stringify({ combinations, img, fonts, camo }))

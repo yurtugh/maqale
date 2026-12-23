@@ -1,0 +1,655 @@
+:root {
+  --main: #101014;
+  --surface: #19191e;
+  --alt: #24242b;
+  --input: #121216;
+  --stroke: #38373f;
+  --maintext: #f2f1f6;
+  --copy: #dbdae3;
+  --faint: #a9a7b5;
+  --tint: #392464;
+  --hover: #ffffff0e;
+  --onaccent: #130f19;
+  --onsolid: #151518;
+  --overlay: #09090c88;
+  --pagebg: #111114;
+  --toplight: #241e32;
+}
+:root[data-theme='yurtugh'] {
+  --main: #0e100d;
+  --surface: #191c16;
+  --alt: #262a20;
+  --input: #11130e;
+  --stroke: #3c4033;
+  --maintext: #f3f0e5;
+  --copy: #dcdccc;
+  --faint: #afafa0;
+  --tint: #525533;
+  --accent: #d8b57f;
+  --purple: #c9a978;
+  --light: #e3c38f;
+  --onaccent: #21190b;
+  --onsolid: #181910;
+  --pagebg: #11130f;
+  --toplight: #262a1e;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --main: #eff0f4;
+  --surface: #fafafd;
+  --alt: #e9e9f0;
+  --input: #fff;
+  --stroke: #d6d6e1;
+  --maintext: #1a1922;
+  --copy: #393841;
+  --faint: #625f70;
+  --tint: #d7ccfb;
+  --accent: #714acf;
+  --purple: #7049c6;
+  --light: #6741bd;
+  --onaccent: #fff;
+  --onsolid: #fff;
+  --hover: #0f0d1c0c;
+  --overlay: #fcfcfcbf;
+  --pagebg: #dadbe2;
+  --toplight: #ebe7f6;
+  --glass: linear-gradient(135deg, #ffffffa9, #ffffff63 58%, #ffffff80);
+  --edge: inset 0 1px 0 #fff, inset 0 0 0 1px #1b183118, 0 2px 10px #28213a06;
+}
+:root[data-theme='slate'] {
+  --main: #23262d;
+  --surface: #30343d;
+  --alt: #3b404c;
+  --input: #21252c;
+  --stroke: #4e5562;
+  --tint: #4c617a;
+  --accent: #a8c9f1;
+  --light: #bbd9f8;
+  --purple: #98bdea;
+  --faint: #c2c7d3;
+  --pagebg: #252933;
+  --toplight: #333e4c;
+}
+:root[data-theme='mono'] {
+  --main: #050505;
+  --surface: #151515;
+  --alt: #222;
+  --input: #090909;
+  --stroke: #383838;
+  --maintext: #fff;
+  --copy: #ddd;
+  --faint: #aaa;
+  --tint: #272727;
+  --accent: #f1f1f1;
+  --purple: #ccc;
+  --light: #ddd;
+  --pagebg: #0e0e0e;
+  --toplight: #151515;
+}
+:root {
+  --line: color-mix(in srgb, var(--stroke) 78%, transparent);
+  --muted: var(--faint);
+  --well: var(--alt);
+  --width: 323px;
+}
+body {
+  background: var(--main);
+  color: var(--maintext);
+}
+#home,
+#writer {
+  background:
+    radial-gradient(
+      ellipse 56% 57% at 34% -2%,
+      color-mix(in srgb, var(--tint) 64%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 69% 80% at 100% 112%,
+      color-mix(in srgb, var(--tint) 26%, transparent),
+      transparent
+    ),
+    var(--main);
+}
+#rail,
+.navopen #home #rail {
+  background: var(--glass), var(--surface);
+}
+#rail .wordmark {
+  font-size: 21px;
+  letter-spacing: -0.9px;
+  margin: 24px 10px 23px;
+}
+#rail .wordmark img {
+  filter: drop-shadow(0 3px 3px #0003);
+}
+#rail .navbtn .themeName + svg {
+  margin-left: auto;
+  width: 15px;
+}
+#rail button,
+#adjust,
+#copydesk #deck,
+#copydesk #cap,
+#sourcepane p,
+#sourcepane details,
+.option,
+dialog #fields label,
+dialog #fields > p,
+.summary .icon,
+.imports button,
+.wide,
+.ghost,
+.switch button,
+.choice,
+.icon,
+.dock > button,
+.under button,
+.sort select,
+.badge,
+.tools .icon,
+.turn,
+details,
+#rail .railbase .locality,
+.bottomrow,
+.sectionbar small,
+.wide svg,
+#filters small,
+.under button svg {
+  color: var(--copy);
+}
+#rail button small,
+#rail .navheading,
+.qitem small,
+.under span,
+.sub,
+.sync,
+#copydesk .writefooter span,
+.hint,
+.chipname,
+.sectionbar small,
+.choice,
+.bottomrow,
+.badge,
+.tools .icon,
+.sort select,
+.bookitem .dots {
+  color: var(--faint);
+}
+#rail button[aria-current='page'],
+#rail button:hover,
+.switch [aria-pressed='true'],
+.choice:hover,
+.switch button:hover,
+#sourcepane summary,
+.emptylib strong,
+.field input,
+button:hover,
+.openbook:hover {
+  color: var(--maintext);
+}
+#rail button[aria-current='page'],
+.switch [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--maintext) 10%, transparent);
+}
+#rail button:hover,
+button:hover {
+  background-color: var(--hover);
+}
+button.white,
+button.white:hover {
+  background: var(--maintext);
+  color: var(--onsolid);
+}
+.white:hover,
+.primary:hover,
+.generate:hover {
+  filter: brightness(1.06);
+}
+#rail .railbase > div,
+.under,
+#sourcepane details,
+.fragment,
+#copydesk #body {
+  border-color: var(--line);
+}
+#rail .railbase > div {
+  padding-top: 12px;
+}
+#ingest,
+.bookitem,
+.qrow,
+.libraryrow,
+#strip .qrow,
+#copydesk .papertext {
+  background: var(--glass), color-mix(in srgb, var(--surface) 81%, transparent);
+}
+#filters .switch,
+.switch,
+.summary .icon,
+select,
+textarea,
+input,
+.field,
+.artbox,
+.turn {
+  background: var(--input);
+  border-color: var(--stroke);
+}
+.field.search {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+::placeholder,
+#links::placeholder {
+  color: var(--faint);
+}
+#ingest:focus-within,
+#ingest.over {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    inset 0 0 42px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.linkline .primary,
+.primary,
+.go,
+.tick,
+.wide.generate {
+  background: var(--accent);
+  color: var(--onaccent);
+  border: 0;
+  box-shadow: inset 0 1px #fff3;
+}
+.linkline .primary:hover,
+.primary:hover,
+.go:hover,
+.wide.generate:hover {
+  background: color-mix(in srgb, var(--accent) 90%, var(--maintext));
+  color: var(--onaccent);
+}
+.textbtn,
+.textbtn:hover,
+.choice[aria-pressed='true'],
+#work .return,
+.option svg,
+#sourcepane a,
+.under small button,
+.linkline > i,
+.sheet,
+.details svg {
+  color: var(--light);
+}
+.sheet,
+.tag {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--light);
+}
+.dot.working,
+.dot.draft {
+  background: var(--accent);
+}
+.qrow,
+.libraryrow,
+.option,
+dialog,
+.ghost,
+.wide,
+#work .tools,
+#work .dock,
+.imports button,
+.field,
+.wide,
+.option:hover {
+  border-color: var(--stroke);
+}
+.option,
+.ghost,
+.wide,
+.imports button {
+  background: var(--alt);
+}
+.option:hover,
+.ghost:hover,
+.wide:hover,
+.imports button:hover {
+  background: color-mix(in srgb, var(--maintext) 12%, var(--surface));
+  color: var(--maintext);
+}
+dialog,
+#work #sidebar,
+#sourcepane,
+#work .tools,
+#work .dock {
+  background: var(--surface);
+}
+#work header {
+  background: linear-gradient(98deg, var(--surface), var(--toplight) 38%, var(--surface));
+}
+#stage {
+  background:
+    radial-gradient(color-mix(in srgb, var(--maintext) 7%, transparent) 0.87px, transparent 0.96px) 0 0/18px
+      18px,
+    var(--pagebg);
+}
+#copydesk {
+  background: color-mix(in srgb, var(--main) 63%, transparent);
+}
+.thumb[aria-pressed='true'],
+.picked {
+  outline-color: var(--accent) !important;
+}
+#toast {
+  background: var(--alt);
+  color: var(--maintext);
+  box-shadow:
+    var(--edge),
+    0 8px 30px #0003;
+}
+.option small {
+  color: var(--faint);
+}
+[data-theme='light'] .badge.ready,
+[data-theme='light'] .dock #check svg {
+  color: #1e744e;
+}
+[data-theme='light'] .badge.pending,
+[data-theme='light'] .under small button {
+  color: #915a12;
+}
+[data-theme='light'] .badge.fail,
+[data-theme='light'] .error {
+  color: #a92d42;
+}
+[data-theme='light'] #filters .switch button[aria-pressed='true'] {
+  background: #e5e4ec;
+}
+[data-theme='light'] .bookitem:hover {
+  box-shadow:
+    var(--edge),
+    0 6px 25px #0002;
+}
+[data-theme='light'] .openbook .artstage {
+  background: color-mix(in srgb, var(--shade) 25%, #eee);
+}
+[data-theme='light'] .star {
+  color: white;
+}
+[data-theme='light'] dialog::backdrop {
+  background: #17152640;
+}
+#sidebar section {
+  padding: 19px 21px;
+}
+#sidebar .designTitle {
+  padding: 19px 21px 0;
+}
+#designNav button {
+  flex: 1;
+  font-size: 13px;
+  padding: 7px;
+}
+#designNav button[aria-pressed='true'] {
+  color: var(--light);
+}
+#sidebar h2 {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+#styles .artbox,
+#covers .artbox {
+  aspect-ratio: 794/1123;
+}
+#styles .choice {
+  font-size: 11.5px;
+  gap: 7px;
+}
+#coverControls,
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+#coverControls button {
+  padding: 7px 9px;
+  gap: 6px;
+  font-size: 12px;
+}
+#coverControls .ghost {
+  flex: 1;
+}
+#coverControls svg {
+  width: 15px;
+  height: 15px;
+}
+#coverControls button:first-child {
+  color: var(--light);
+}
+#sidebar .palname {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--faint);
+}
+.pals {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+}
+.chip {
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+}
+.chip i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #fff2;
+}
+.chip[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pair {
+  justify-content: space-between;
+  gap: 3px;
+  margin-top: 17px;
+}
+.pair button {
+  font-size: 11.5px;
+  gap: 5px;
+}
+.pair button[aria-pressed='false'] {
+  color: var(--faint);
+}
+#covers {
+  gap: 9px;
+}
+#covers .artbox {
+  aspect-ratio: 0.88;
+}
+#adjust {
+  margin-top: 12px;
+}
+#artPanel .generate {
+  justify-content: center;
+  margin-top: 13px;
+  font-weight: 600;
+}
+#artPanel .generate svg {
+  margin: 0;
+  color: inherit;
+}
+#sidebar .bottom {
+  padding: 12px 21px 15px;
+}
+#sidebar .bottom button {
+  font-size: 13px;
+}
+#insideControls .switch button {
+  flex: 1;
+  padding: 6px;
+  font-size: 12px;
+}
+#sidebar {
+  scrollbar-width: thin;
+}
+dialog:has(#compare) {
+  width: min(990px, 95vw);
+}
+#compare {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 21px 17px;
+}
+#compare.insideGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 5px 9%;
+}
+#compare .artbox {
+  aspect-ratio: 794/1123;
+}
+.axis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#fields label.toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: start;
+}
+.toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.themeOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.themeOption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px;
+  gap: 8px;
+  font-size: 13px;
+}
+.themeOption > span {
+  display: grid;
+  grid-template-columns: 26% auto;
+  gap: 6px;
+  grid-template-rows: 26% auto;
+  background: var(--sim);
+  border-radius: 8px;
+  padding: 8px;
+  width: 100%;
+  aspect-ratio: 1.5;
+  box-shadow: var(--edge);
+}
+.themeOption > span i {
+  border-radius: 4px;
+  background: var(--layer);
+}
+.themeOption > span i:first-child {
+  grid-row: span 2;
+}
+.themeOption > span i:nth-child(2) {
+  margin-left: auto;
+  width: 48%;
+  background: var(--accent);
+}
+.themeOption[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--light);
+}
+#scene {
+  min-height: 84px;
+}
+#brief {
+  font-size: 13px;
+  white-space: pre-wrap;
+  padding: 12px;
+}
+.reviewArt {
+  max-width: 100%;
+  max-height: 54vh;
+  display: block;
+  margin: 0 auto;
+}
+.progressline {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0/50% 100% no-repeat var(--alt);
+  animation: run 2s ease infinite alternate;
+}
+@keyframes run {
+  to {
+    background-position: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progressline {
+    animation: none;
+  }
+}
+@media (min-width: 781px) and (max-height: 930px) {
+  :root {
+    --width: 298px;
+  }
+  #sidebar section {
+    padding: 14px 18px;
+  }
+  #sidebar .designTitle {
+    padding: 14px 18px 0;
+  }
+  #designNav button {
+    padding: 5px;
+  }
+  #coverControls {
+    margin-top: 10px;
+  }
+  #sidebar h2 {
+    margin-bottom: 9px;
+  }
+  #artPanel .generate {
+    margin-top: 10px;
+  }
+  #sidebar .bottom {
+    padding: 12px 18px;
+  }
+  #covers .artbox {
+    aspect-ratio: 1.04;
+  }
+  #adjust {
+    margin-top: 9px;
+  }
+  #styles .choice {
+    gap: 5px;
+  }
+}
+@media (max-width: 780px) {
+  #compare {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #compare.insideGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 3px;
+  }
+  #work header .end > .icon {
+    padding: 2px;
+  }
+  #sidebar .designTitle {
+    padding-top: 8px;
+  }
+  #sidebar {
+    background: var(--surface);
+  }
+}
+
+#work #project,
+#work #project svg {
+  color: var(--copy);
+}

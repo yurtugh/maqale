@@ -1,0 +1,583 @@
+/* A4, 794 x 1123. The cover master mixes six independent layout choices. */
+.paper.cover.edition {
+  background: var(--ink);
+  color: var(--stock);
+  --edge: 53px;
+  --far: 53px;
+  --bottom: 64px;
+  --sec: var(--shine);
+  --mist: color-mix(in srgb, var(--ink) 92%, transparent);
+  --low: color-mix(in srgb, var(--ink) 63%, transparent);
+  --soft: color-mix(in srgb, var(--ink) 33%, transparent);
+  --head: Display;
+}
+.paper.cover.edition.en {
+  --head: Georgia;
+}
+.edition .full {
+  z-index: -4;
+  object-fit: contain;
+  object-position: center;
+}
+.paper.edition .artfade,
+.paper.edition .mist {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.edition .mist {
+  background: linear-gradient(
+    180deg,
+    var(--mist),
+    var(--soft) 13%,
+    transparent 30%,
+    transparent 56%,
+    var(--low) 85%,
+    var(--mist)
+  );
+}
+.edition.f-TB .artfade {
+  background: linear-gradient(180deg, var(--low), transparent 21%, transparent 50%, var(--mist) 96%);
+}
+.edition.f-DG .artfade {
+  background: linear-gradient(32deg, var(--ink), var(--low) 32%, transparent 65%);
+}
+.edition.f-SD .artfade {
+  background: linear-gradient(270deg, var(--mist), var(--soft) 31%, transparent 73%);
+}
+.edition.f-BT .artfade {
+  background: linear-gradient(transparent 32%, var(--low) 68%, var(--ink) 98%);
+}
+.edition:is(.t-UT, .t-SP) .mist {
+  background: linear-gradient(var(--mist), var(--low) 29%, transparent 48%, transparent 60%, var(--mist) 97%);
+}
+.edition .mast {
+  position: absolute;
+  left: var(--edge);
+  right: var(--far);
+  top: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--stock);
+  direction: ltr;
+}
+.edition .mk {
+  width: 68px;
+  height: auto;
+}
+.edition .wm {
+  width: 110px;
+  height: auto;
+}
+.edition .mastname {
+  font: 58px/1.16 Display;
+  direction: rtl;
+  white-space: nowrap;
+  letter-spacing: 0;
+  filter: drop-shadow(0 3px 7px #0006);
+  background: linear-gradient(#fff, var(--stock) 55%, var(--shine));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.edition .stamp {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.edition .imprint {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  color: var(--shine);
+  white-space: nowrap;
+  font: 17px TorBold;
+}
+.edition.m-R .mast {
+  border-bottom: 2px solid var(--shine);
+  padding-bottom: 15px;
+}
+.edition.m-B .mast {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 119px;
+  background: var(--tone);
+  padding: 0 51px;
+  border-bottom: 4px solid var(--gold);
+}
+.edition.m-B .mastname {
+  font-size: 54px;
+}
+.edition.m-C .mast {
+  display: grid;
+  grid-template-columns: 1fr max-content 1fr;
+  gap: 12px;
+  top: 36px;
+}
+.edition.m-C .stamp {
+  display: contents;
+}
+.edition.m-C .mk {
+  grid-column: 3;
+  grid-row: 1;
+  width: 65px;
+  justify-self: start;
+}
+.edition.m-C .mastname {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 62px;
+}
+.edition.m-C .imprint {
+  grid-column: 1/4;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  justify-content: center;
+  gap: 18px;
+  font: 17px TorBold;
+}
+.edition.m-C .imprint:before,
+.edition.m-C .imprint:after {
+  content: '';
+  height: 1px;
+  background: var(--gold);
+  flex: 1;
+}
+.edition.m-C .wm {
+  width: 92px;
+}
+.paper.cover.edition.m-V {
+  --far: 140px;
+}
+.edition.m-V .mast {
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 98px;
+  background: var(--tone);
+  border-left: 3px solid var(--gold);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px 0;
+}
+.edition.m-V .mastname {
+  writing-mode: vertical-rl;
+  font-size: 60px;
+}
+.edition.m-V .stamp {
+  display: contents;
+}
+.edition.m-V .imprint {
+  order: 1;
+  gap: 14px;
+  font-size: 14px;
+}
+.edition.m-V .wm {
+  width: 74px;
+}
+.edition .mast.simple {
+  color: var(--shine);
+  border-bottom: 1px solid currentColor;
+  padding: 0 0 15px;
+  letter-spacing: 4px;
+  font: 600 18px Georgia;
+  top: 48px;
+  background: transparent;
+}
+.edition .mast.simple span:first-child {
+  font: 24px TorBold;
+  letter-spacing: 0;
+}
+.edition .mast.simple span[lang='en'] {
+  font: 600 16px Helvetica;
+  letter-spacing: 4px;
+}
+.edition .titlebox {
+  position: absolute;
+  left: var(--edge);
+  right: var(--far);
+  bottom: var(--bottom);
+  text-align: var(--align);
+  z-index: 2;
+  text-wrap: balance;
+}
+.edition .labelcut {
+  display: inline-block;
+  background: var(--shine);
+  color: var(--ink);
+  font: 21px TorBold;
+  line-height: 1;
+  padding: 8px 19px 9px 24px;
+  clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%, 0 40%);
+  margin-bottom: 20px;
+}
+.edition.en .labelcut {
+  font: 700 14px Helvetica;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.paper.edition h1,
+.paper.edition .splitname {
+  font:
+    var(--fs, 98px)/1.19 var(--head),
+    serif;
+  letter-spacing: 0;
+  overflow-wrap: normal;
+  hyphens: none;
+  margin: 0;
+  color: var(--stock);
+  text-shadow: 0 4px 14px #000a;
+  white-space: normal;
+}
+.paper.edition.en h1,
+.paper.edition.en .splitname {
+  font-weight: bold;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.paper.edition .splitname {
+  position: absolute;
+  top: 172px;
+  left: var(--edge);
+  right: var(--far);
+  text-align: var(--align);
+  text-wrap: balance;
+}
+.edition .enline {
+  font: 600 17px/1.42 Georgia;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--shine);
+  margin-top: 17px;
+  direction: ltr;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 6px #000;
+}
+.edition .enline[dir='rtl'] {
+  font: 25px/1.45 TorBold;
+  letter-spacing: 0;
+  direction: rtl;
+}
+.edition .secondary {
+  display: block;
+  font-size: 0.57em;
+  line-height: 1.35;
+  margin-top: 8px;
+  color: var(--shine);
+}
+.edition.t-BR .titlebox {
+  left: 36%;
+}
+.edition.t-BL .titlebox {
+  right: 37%;
+}
+.edition.t-UT .titlebox {
+  top: 180px;
+  bottom: auto;
+}
+.edition.t-UT:not(.branded) .titlebox {
+  top: 144px;
+}
+.edition.t-TB .titlebox {
+  transform: rotate(-5deg);
+  bottom: calc(var(--bottom) + 26px);
+  padding: 20px 13px;
+}
+.edition.t-TB .titlebox:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -108px;
+  transform: translateZ(0);
+  background: var(--mist);
+  border: 2px solid var(--gold);
+}
+.edition.m-V.t-TB .titlebox:before {
+  right: -35px;
+}
+.edition.tr-G .headline {
+  background: linear-gradient(#fff 8%, var(--stock) 44%, var(--shine) 94%);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 8px #0009);
+  text-shadow: none;
+}
+.edition.tr-O .first {
+  color: var(--ink);
+  -webkit-text-stroke: 2.8px var(--stock);
+  paint-order: stroke fill;
+}
+.edition.tr-L .first {
+  display: block;
+  font-size: 1.25em;
+  line-height: 1.16;
+  color: var(--shine);
+}
+.edition.tr-H .accentline {
+  display: inline;
+  background: var(--shine);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--ink);
+  text-shadow: none;
+  padding-inline: 8px;
+}
+.edition.tr-H .first {
+  display: block;
+  margin-bottom: 8px;
+}
+.edition .orn {
+  position: absolute;
+  inset: 32px 31px;
+  pointer-events: none;
+  z-index: -1;
+  color: var(--shine);
+}
+.edition.m-V .orn {
+  right: 121px;
+}
+.edition.mo-FR .orn {
+  border: 1.6px solid currentColor;
+  opacity: 0.68;
+}
+.edition.mo-BR .orn {
+  background:
+    linear-gradient(currentColor 0 0) left top,
+    linear-gradient(currentColor 0 0) left top,
+    linear-gradient(currentColor 0 0) right bottom,
+    linear-gradient(currentColor 0 0) right bottom;
+  background-size:
+    48px 3px,
+    3px 48px,
+    48px 3px,
+    3px 48px;
+  background-repeat: no-repeat;
+}
+.edition.mo-SH .orn:after {
+  content: '';
+  position: absolute;
+  background: var(--shine);
+  opacity: 0.135;
+  bottom: -111px;
+  right: -95px;
+  width: 568px;
+  height: 568px;
+  clip-path: polygon(50% 0, 97% 24%, 97% 77%, 50% 100%, 3% 77%, 3% 24%);
+}
+.edition.mo-DI .orn:after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  right: 3%;
+  left: 3%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, currentColor 35%, currentColor 65%, transparent);
+}
+.edition.mo-DI .orn:before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: 49%;
+  bottom: 1px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.edition.mo-CH .orn:after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 17px;
+  width: 89px;
+  height: 14px;
+  transform: skew(-36deg);
+  background: repeating-linear-gradient(90deg, currentColor 0 9px, transparent 9px 16px);
+}
+.edition .teasers {
+  position: absolute;
+  display: flex;
+  align-items: stretch;
+  bottom: 65px;
+  left: var(--edge);
+  right: var(--far);
+  gap: 18px;
+  z-index: 1;
+}
+.edition .teaser {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px 13px;
+  font: 22px/1.35 TorBold;
+  overflow-wrap: anywhere;
+  background: var(--mist);
+  border-top: 2px solid var(--gold);
+  color: var(--stock);
+}
+.edition .teaser small {
+  font: 17px/1.4 Kitab;
+  display: block;
+  color: var(--shine);
+  margin-top: 5px;
+}
+.edition.en .teaser {
+  font: 600 18px/1.25 Georgia;
+}
+.edition.en .teaser small {
+  font: 15px/1.3 Georgia;
+}
+.edition.te-SB .teasers {
+  right: auto;
+  max-width: 44%;
+}
+.edition.te-VL .teasers {
+  right: auto;
+  width: 31%;
+  flex-direction: column;
+  gap: 12px;
+}
+.edition.te-VL .teaser {
+  border: 0;
+  border-inline-start: 3px solid var(--gold);
+}
+.edition.te-2C .teasers {
+  justify-content: space-between;
+}
+.edition.te-2C .teaser {
+  max-width: 42%;
+  border: 1.5px solid var(--gold);
+}
+.edition.t-BL:is(.te-VL, .te-SB) .teasers {
+  right: var(--far);
+  left: auto;
+}
+.edition .teaser > div,
+.edition .teaser small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.edition .teaser small {
+  -webkit-line-clamp: 1;
+}
+.edition .baseveil {
+  position: absolute;
+  inset: auto 0 0;
+  height: 41%;
+  background: linear-gradient(transparent, var(--mist));
+  z-index: -2;
+}
+.edition.t-UT .baseveil {
+  inset: 0 0 auto;
+  transform: rotate(180deg);
+  height: 54%;
+}
+.edition.art-safe .mast {
+  right: 48%;
+  border-bottom: 0;
+  background: none;
+  top: 45px;
+  left: 49px;
+  height: auto;
+  bottom: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  display: flex;
+  gap: 14px;
+  border-left: 0;
+}
+.edition.art-safe .mast .mastname {
+  font-size: 37px;
+  writing-mode: horizontal-tb;
+}
+.edition.art-safe .mast .stamp {
+  display: flex;
+}
+.edition.art-safe .mast .mk {
+  width: 52px;
+}
+.edition.art-safe .mast .imprint {
+  display: flex;
+  flex-direction: column;
+  order: 0;
+  gap: 4px;
+  font-size: 14px;
+}
+.edition.art-safe .mast .imprint:before,
+.edition.art-safe .mast .imprint:after {
+  display: none;
+}
+.edition.art-safe .mast .wm {
+  width: 87px;
+}
+.edition.art-safe .titlebox {
+  right: 37%;
+  left: var(--edge);
+  transform: none;
+  padding: 0;
+}
+.edition.art-safe .titlebox:before {
+  display: none;
+}
+.edition.art-safe .splitname {
+  right: 40%;
+}
+.paper.cover.edition.art-safe {
+  --far: 49px;
+}
+.edition.art-safe .teasers {
+  left: var(--edge);
+  right: 38%;
+}
+
+.paper {
+  white-space: normal;
+  text-align: start;
+  word-spacing: normal;
+}
+.edition.tr-O .first {
+  color: color-mix(in srgb, var(--ink) 79%, var(--stock));
+  -webkit-text-stroke: 3.4px var(--stock);
+  text-shadow:
+    0 0 2px var(--stock),
+    0 3px 9px #000b;
+}
+.edition.art-safe .artfade {
+  mask-image: linear-gradient(90deg, black 30%, #0004 70%);
+}
+.edition.art-safe .baseveil {
+  mask-image: linear-gradient(110deg, black 47%, #0005 70%, black 97%);
+}
+.edition.art-safe.m-B .mast {
+  padding: 14px 18px;
+  background: var(--tone);
+  border-inline-start: 4px solid var(--gold);
+}
+.edition.art-safe.m-C .mast {
+  align-items: center;
+}
+.edition.art-safe.m-V .mast {
+  border-left: 4px solid var(--shine);
+  padding-inline-start: 18px;
+}
+.edition.art-safe.t-TB .titlebox {
+  transform: rotate(-4deg);
+  padding: 16px 0;
+  border-block: 2px solid var(--gold);
+}
+.edition.art-safe.te-VL .teasers,
+.edition.art-safe.te-SB .teasers {
+  left: var(--edge);
+  right: 38%;
+  width: auto;
+}

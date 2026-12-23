@@ -1,0 +1,464 @@
+@page {
+  size: A4;
+  margin: 0;
+}
+.paper,
+.paper * {
+  box-sizing: border-box;
+}
+.paper {
+  width: 794px;
+  height: 1123px;
+  position: relative;
+  overflow: hidden;
+  background: var(--stock);
+  --stock: #f5f2e8;
+  --ink: #20251a;
+  --tone: #475433;
+  --gold: #b78a48;
+  --shine: #e3c18b;
+  --heading: Basma;
+  --display: Display;
+  --body: Kitab;
+  color: var(--ink);
+  font:
+    26px/1.86 var(--body),
+    Georgia,
+    serif;
+  letter-spacing: normal;
+  isolation: isolate;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  break-after: page;
+}
+.paper:last-child {
+  break-after: auto;
+}
+.paper.en {
+  font:
+    22px/1.65 Georgia,
+    serif;
+  --heading: Georgia;
+  --display: Georgia;
+}
+.paper.dawn {
+  --stock: #faf7ef;
+  --ink: #123537;
+  --tone: #146366;
+  --gold: #d59633;
+  --shine: #ffcf78;
+  --display: Utuq;
+}
+.paper.ink {
+  --stock: #fff;
+  --ink: #131313;
+  --tone: #272727;
+  --gold: #676767;
+  --shine: #fff;
+  --display: Basma;
+}
+.paper.ink.en {
+  --display: Helvetica, Arial, sans-serif;
+}
+.paper.cover,
+.paper.back {
+  color: white;
+  background: var(--ink);
+  text-align: start;
+}
+.paper .full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: -3;
+}
+.paper.ink .full,
+.paper.ink .inside img {
+  filter: grayscale(1);
+}
+.paper .fade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 39%, #171b1110 48%, #16191176 62%, #101407ee 91%, #0d1009);
+}
+.paper.top .fade {
+  transform: rotate(180deg);
+}
+.paper.ink .fade {
+  background: linear-gradient(transparent 42%, #040404ed 93%);
+}
+.paper.cover.dawn .fade,
+.paper.back.dawn .fade {
+  background: linear-gradient(transparent 32%, #002e31f7 91%);
+}
+.paper .coverhead,
+.paper .running,
+.paper .folio,
+.paper .footline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 17px;
+}
+.paper .coverhead {
+  position: absolute;
+  top: 46px;
+  left: 49px;
+  right: 49px;
+  height: 74px;
+  direction: ltr;
+}
+.paper .logo {
+  width: 175px;
+  display: block;
+}
+.paper .mark {
+  font:
+    600 16px Helvetica,
+    sans-serif;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.paper .coverhead .mark {
+  font-size: 15px;
+}
+.paper .rule {
+  height: 2px;
+  background: currentColor;
+  flex: 1;
+  opacity: 0.53;
+}
+.paper .coverhead {
+  color: white;
+  text-shadow: 0 1px 6px #0007;
+}
+.paper.sky:not(.top) .coverhead,
+.paper.city:not(.top) .coverhead {
+  color: var(--ink);
+  text-shadow: none;
+}
+.paper .titlegroup {
+  position: absolute;
+  bottom: 89px;
+  left: 54px;
+  right: 54px;
+  text-align: left;
+}
+.paper.top .titlegroup {
+  top: 137px;
+  bottom: auto;
+}
+.paper .tagline {
+  font:
+    600 16px/1.4 Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: 4.2px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-transform: uppercase;
+  direction: ltr;
+  color: var(--shine);
+  margin-bottom: 22px;
+}
+.paper .tagline:before {
+  content: '';
+  height: 4px;
+  width: 47px;
+  background: currentColor;
+}
+.paper h1,
+.paper h3,
+.paper p,
+.paper blockquote,
+.paper figure {
+  margin: 0;
+}
+.paper h1 {
+  font:
+    106px/1.12 var(--display),
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 4px 16px #0007;
+}
+.paper h1 strong {
+  color: var(--shine);
+  font-weight: inherit;
+}
+.paper.en h1 {
+  font-size: 84px;
+  line-height: 1.03;
+  letter-spacing: -4px;
+  font-weight: bold;
+}
+.paper .deck {
+  font:
+    21px/1.45 Georgia,
+    serif;
+  letter-spacing: 1.2px;
+  color: #f1eedf;
+  margin-top: 19px;
+  direction: ltr;
+}
+.paper .footline {
+  position: absolute;
+  bottom: 43px;
+  left: 55px;
+  right: 55px;
+  direction: ltr;
+  color: var(--shine);
+  font:
+    600 13px Helvetica,
+    sans-serif;
+  letter-spacing: 3px;
+}
+.paper .diamond {
+  background: currentColor;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  flex: none;
+}
+.paper.ink .titlegroup {
+  border-top: 5px solid white;
+  padding-top: 33px;
+}
+.paper.ink h1 {
+  font-size: 98px;
+  line-height: 1.15;
+  font-weight: bold;
+}
+.paper.ink .tagline:before {
+  display: none;
+}
+.paper.dawn .titlegroup {
+  text-align: center;
+}
+.paper.dawn h1 {
+  line-height: 1.32;
+}
+.paper.dawn .tagline {
+  justify-content: center;
+}
+.paper.dawn .tagline:after {
+  content: '';
+  width: 47px;
+  height: 4px;
+  background: currentColor;
+}
+.paper .running,
+.paper .folio {
+  position: absolute;
+  left: 78px;
+  right: 78px;
+  color: var(--tone);
+  font:
+    21px/1.25 var(--heading),
+    serif;
+}
+.paper .running {
+  top: 42px;
+  height: 42px;
+  padding-bottom: 13px;
+  border-bottom: 2px solid var(--tone);
+}
+.paper .running .logo {
+  width: 100px;
+}
+.paper .running > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 77%;
+}
+.paper .folio {
+  bottom: 34px;
+  height: 41px;
+  border-top: 1px solid #7b7c6977;
+  padding-top: 12px;
+  direction: ltr;
+}
+.paper .folio b {
+  font:
+    600 17px Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: 1.5px;
+}
+.paper .folio .mark {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+}
+.paper .flow {
+  position: absolute;
+  top: 115px;
+  left: 78px;
+  right: 78px;
+  bottom: 104px;
+  overflow-wrap: anywhere;
+  display: flow-root;
+}
+.paper .flow p {
+  margin-bottom: 15px;
+  text-align: justify;
+  hyphens: none;
+}
+.paper h3 {
+  color: var(--tone);
+  font:
+    39px/1.38 var(--heading),
+    Georgia,
+    serif;
+  margin: 19px 0 12px;
+}
+.paper.en h3 {
+  font-size: 33px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.8px;
+}
+.paper .flow h3:first-child {
+  margin-top: 0;
+}
+.paper .flow .lead {
+  font-size: 52px;
+  line-height: 1.24;
+  letter-spacing: normal;
+  color: var(--ink);
+  margin-bottom: 20px;
+  text-wrap: balance;
+}
+.paper.en .flow .lead {
+  font-size: 48px;
+  letter-spacing: -1.8px;
+}
+.paper .inside {
+  margin: 0 0 27px;
+}
+.paper .inside img {
+  width: 100%;
+  height: 310px;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 52%;
+}
+.paper .inside figcaption {
+  font:
+    18px/1.5 var(--body),
+    Georgia,
+    serif;
+  border-inline-start: 4px solid var(--gold);
+  margin-top: 11px;
+  padding-inline-start: 12px;
+  color: var(--tone);
+}
+.paper.en .inside figcaption {
+  font-size: 16px;
+}
+.paper .flow blockquote {
+  font:
+    32px/1.65 var(--heading),
+    Georgia,
+    serif;
+  padding: 22px 28px;
+  background: #82816412;
+  border-inline-start: 5px solid var(--gold);
+  color: var(--tone);
+  margin: 24px 0;
+}
+.paper .backline {
+  position: absolute;
+  bottom: 99px;
+  left: 65px;
+  right: 65px;
+  font:
+    46px/1.48 var(--heading),
+    serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.paper .backline:before {
+  content: '“';
+  display: block;
+  color: var(--shine);
+  font:
+    120px/0.7 Georgia,
+    serif;
+}
+.paper .abstract {
+  background:
+    radial-gradient(ellipse 100% 53% at 55% 0, #ffffff42, transparent),
+    repeating-radial-gradient(
+      ellipse 120% 96% at 12% 2%,
+      transparent 0px,
+      transparent 15px,
+      #ffffff2b 16px,
+      #ffffff2b 17px,
+      transparent 18px,
+      transparent 29px
+    ),
+    var(--tone);
+  z-index: -3;
+  position: absolute;
+  inset: 0;
+}
+@media print {
+  .paper {
+    zoom: 0.999;
+    width: 794px;
+    height: 1123px;
+    margin: 0;
+  }
+}
+.paper.sky .coverhead .mark,
+.paper.sky .coverhead .rule {
+  display: none;
+}
+.paper .titlegroup[style*='text-align: center'] .tagline:after {
+  content: '';
+  width: 47px;
+  height: 4px;
+  background: currentColor;
+}
+.paper:not(.sky) .coverhead:has(.logo) .logo,
+.paper.top .coverhead .logo {
+  background: #f5f2e8;
+  padding: 5px 10px;
+}
+.paper.none .coverhead {
+  color: #fff;
+}
+.paper .flow {
+  overflow-wrap: anywhere;
+}
+.paper .flow p {
+  word-break: normal;
+}
+.paper .backline:before {
+  line-height: 0.55;
+}
+.paper .coverhead .mark[lang='ug'] {
+  font-family: Basma;
+  letter-spacing: normal;
+}
+.paper[dir='rtl'] .tagline {
+  font: 22px TorBold;
+  letter-spacing: 0;
+}
+.paper[dir='rtl'].sky .tagline,
+.paper[dir='rtl'].cabin .tagline {
+  font:
+    600 16px Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: 4px;
+}
+.paper .coverhead .mark:empty {
+  display: none;
+}
