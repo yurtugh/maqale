@@ -115,6 +115,10 @@ function fail(msg) {
   dialog.scrollTop = 0
 }
 async function init() {
+  document.documentElement.classList.toggle('mac', !!window.maqale?.mac)
+  const navPref = localStorage.getItem('hideNavigator')
+  if (navPref !== null)
+    document.documentElement.classList.add(navPref === 'true' ? 'hideNavigator' : 'showNavigator')
   $$('[data-i]').forEach((x) => (x.innerHTML = icon(x.dataset.i)))
   await Promise.all(
     ['Kitab', 'Basma', 'Display', 'Utuq', 'KitabTom', 'Yazma', 'TorBold', 'Tor'].map((n) =>
@@ -151,6 +155,7 @@ async function init() {
   d = ex[0]
   artURLs()
   home()
+  window.maqale?.ready?.()
 }
 function apply(reset = true, images = false) {
   close()
@@ -226,6 +231,13 @@ function layoutStory(d, pages, firstOnly = false) {
     measure.append(c)
     pages.push(c)
     flow = c.querySelector('.flow')
+    if (n === 2 && d.photo && (d.sampleArt || d.id === 'sample') && [6, 7].includes(inner(d))) {
+      const image = el('secondaryPhoto', 'img')
+      image.alt = ''
+      image.src = assets.sky
+      if (inner(d) === 6) flow.append(image)
+      else c.append(image)
+    }
   }
   function fits() {
     return flow.scrollWidth <= flow.clientWidth + 1 && flow.scrollHeight <= flow.clientHeight + 1
@@ -312,7 +324,12 @@ function layoutStory(d, pages, firstOnly = false) {
       (d.usePhoto ? assets[d.art] : assets.cabin) +
       '" alt="">' +
       (d.caption && !d.usePhoto ? '<figcaption>' + esc(d.caption) + '</figcaption>' : '')
+    if (d.caption?.length > 76) pic.classList.add('fullCaption')
     flow.append(pic)
+    if (flow.parentElement.matches('.in-photo,.in-essay,.in-report')) {
+      flow.parentElement.classList.add('illustrated')
+      if (!fits()) pic.querySelector('img').style.height = '145px'
+    }
   }
   if (!headingFirst) unit('h3', d.title, 'lead')
   let arr = d.body
@@ -324,6 +341,7 @@ function layoutStory(d, pages, firstOnly = false) {
       if (
         (d.id === 'sample' || d.sampleArt) &&
         d.photo &&
+        ![6, 7, 8].includes(inner(d)) &&
         s === arr.filter((t) => t.startsWith('## ')).at(-1) &&
         /^(## Closer to the ground|## يەرگە يېقىنلاشقاندا)$/.test(s)
       ) {
@@ -422,7 +440,42 @@ function sidebar() {
       .join('') +
     '</div>'
 }
+function navigatorPanel() {
+  const root = $('#navigator')
+  const links = [
+    ['library', 'library', 'All articles'],
+    ['queue', 'layers', 'Import queue'],
+    ['favorites', 'star', 'Favorites'],
+    ['archive', 'archive', 'Archive'],
+  ]
+  root.innerHTML =
+    '<h2>Library</h2>' +
+    links.map(([k, i, l]) => btn('home:' + k, icon(i) + l)).join('') +
+    '<h2>Open article</h2>' +
+    pages
+      .map((p, i) =>
+        btn(
+          'page:' + i,
+          icon(p.classList.contains('story') ? 'file-text' : 'image') +
+            '<span>' +
+            (p.classList.contains('back')
+              ? 'Back cover'
+              : p.classList.contains('cover')
+                ? 'Cover'
+                : p.classList.contains('opener')
+                  ? 'Opening page'
+                  : 'Page ' + p.dataset.page) +
+            '</span><small>' +
+            num(i + 1) +
+            '</small>',
+        ),
+      )
+      .join('')
+}
 function draw(reset = false) {
+  for (const [i, b] of $$('#navigator small').entries())
+    b.parentNode.setAttribute('aria-current', i === page ? 'page' : 'false')
+
   for (let s of ['#stage', '#thumbs', '#spread']) $(s).classList.toggle('rtl', d.lang === 'ug')
 
   const viewport = $('#scroller'),
@@ -480,6 +533,7 @@ function draw(reset = false) {
 }
 function render() {
   flowPages()
+  navigatorPanel()
   $('#print').replaceChildren(...pages.map((p) => p.cloneNode(true)))
   sidebar()
   let strip = $('#thumbs')
@@ -511,6 +565,23 @@ function extract(html, url = '') {
     if (s && s !== title && s.length <= 800 && excluded.length < 50) excluded.push(s)
     x.remove()
   })
+  // Preserve table row boundaries and text before Readability simplifies the DOM.
+  for (const table of doc.querySelectorAll('article table, main table, table:has(th), table:has(caption)')) {
+    if (table.getAttribute('role') === 'presentation') continue
+    const rows = Array.from(table.rows)
+    if (!rows.some((r) => r.cells.length > 1)) continue
+    const block = doc.createElement('div')
+    for (const row of [table.caption, ...rows].filter(Boolean)) {
+      const text = row.cells
+        ? Array.from(row.cells, (cell) => cell.textContent.trim().replace(/\s+/g, ' ')).join('  ·  ')
+        : row.textContent.trim()
+      if (!text) continue
+      const p = doc.createElement('p')
+      p.textContent = text
+      block.append(p)
+    }
+    if (block.childElementCount) table.replaceWith(block)
+  }
   let parsed
   try {
     parsed = new Readability(doc.cloneNode(true), { charThreshold: 100, maxElemsToParse: 50000 }).parse()
@@ -767,7 +838,13 @@ function exportMenu() {
 function move(i) {
   page = Math.max(0, Math.min(pages.length - 1, i))
   close()
+  const tab = pages[page]?.classList.contains('story') ? 'inside' : 'cover'
+  if (tab !== designTab) {
+    designTab = tab
+    sidebar()
+  }
   draw(true)
+  $('#navigator [aria-current=page]')?.scrollIntoView({ block: 'nearest' })
 }
 function act(action, button) {
   let [fn, val] = action.split(':')
@@ -790,7 +867,7 @@ function act(action, button) {
     case 'view':
       view = +val
       zoom = 0
-      if (view === 2 && page === pages.length - 1 && page) page--
+      if (view === 2 && page === pages.length - 1 && page) return move(page - 1)
       draw(true)
       break
     case 'fit':
@@ -801,6 +878,17 @@ function act(action, button) {
     case 'less':
       zoom = Math.min(2, Math.max(0.12, actual + (fn === 'more' ? 0.1 : -0.1)))
       draw(true)
+      break
+    case 'navigator':
+      const visible = $('#navigator').offsetWidth > 0
+      document.documentElement.classList.toggle('hideNavigator', visible)
+      document.documentElement.classList.toggle('showNavigator', !visible)
+      localStorage.setItem(
+        'hideNavigator',
+        String(document.documentElement.classList.contains('hideNavigator')),
+      )
+      zoom = 0
+      requestAnimationFrame(() => draw(true))
       break
     case 'focus':
     case 'panel':
@@ -938,6 +1026,8 @@ const samples = () =>
     : [
         {
           ...demo(),
+          interior: 6,
+          spec: combos.at(-2),
           artOptions: ART_EXAMPLES.map((pic, index) => ({ pic, index, zone: 'right' })),
           label: 'Airborne',
           example: true,
@@ -1358,8 +1448,10 @@ function statusFilters(list) {
   }
 }
 function showList() {
+  coverObserver.disconnect()
   let term = $('#query').value.trim().toLowerCase(),
     matches = (x) =>
+      !term ||
       [x.title, x.label, x.sourceTitle, x.source, x.subtitle, x.body].join(' ').toLowerCase().includes(term)
   let list =
     mode === 'queue'
@@ -1493,7 +1585,7 @@ function stack(items) {
       ? '<span>' +
         insideNames[inner(x)] +
         '</span><span>' +
-        (x.id === 'sample' ? 'Photo essay' : 'Excerpt') +
+        (x.id === 'sample' ? 'Example' : 'Excerpt') +
         '</span>'
       : tag(x) + '<span>' + esc(host(x).slice(0, 18) || shortDate(x)) + '</span>'
     let start = x.example ? 'example' : x.archived ? 'info' : selecting ? 'toggle' : 'load'
@@ -1523,18 +1615,35 @@ function stack(items) {
               )))
     if (selected.has(x.id)) box.classList.add('picked')
     root.append(box)
-    let t = box.querySelector('.bookface'),
-      a
-    if (x.pic) {
-      let old = assets.custom
-      assets.custom = x.pic
-      a = cover(x)
-      assets.custom = old
-    } else a = cover({ ...x, title: x.title || 'Untitled' })
-    t.append(frame(a, Math.min(t.clientHeight / 1123, t.clientWidth / 794)))
-    a.remove()
+    const target = box.querySelector('.bookface')
+    cardSources.set(target, x)
+    coverObserver.observe(target)
   }
 }
+// A shelf may contain hundreds of articles. Only compose pages near the viewport.
+const cardSources = new WeakMap()
+const coverObserver = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!target.isConnected || !isIntersecting || target.firstChild || !target.clientWidth) continue
+      const x = cardSources.get(target)
+      const old = assets.custom,
+        warnings = issue.length
+      let a
+      try {
+        if (x.pic) assets.custom = x.pic
+        a = cover({ ...x, title: x.title || 'Untitled' })
+        target.append(frame(a, Math.min(target.clientHeight / 1123, target.clientWidth / 794)))
+        coverObserver.unobserve(target)
+      } finally {
+        assets.custom = old
+        issue.length = warnings
+        a?.remove()
+      }
+    }
+  },
+  { root: $('#desk'), rootMargin: '340px 0px' },
+)
 function itemInfo(x) {
   let id = x.id
   if (x.example) return

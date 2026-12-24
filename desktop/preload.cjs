@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('maqale', {
+  ready: () => ipcRenderer.invoke('ready'),
+  mac: process.platform === 'darwin',
   translate: (article) => ipcRenderer.invoke('translate', article),
   terjiman: () => ipcRenderer.invoke('terjiman'),
   stopTranslation: (id) => ipcRenderer.invoke('stopTranslation', id),

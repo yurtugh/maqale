@@ -46,7 +46,7 @@ let doc = read('shell.html')
       camo +
       ')} ',
   )
-  .replace('/*UI*/', () => read('ui.css') + read('library.css') + read('themes.css') + read('studio.css'))
+  .replace('/*UI*/', () => read('ui.css') + read('library.css') + read('themes.css') + read('studio.css') + read('mac.css'))
   .replace(
     '/*DATA*/',
     () =>

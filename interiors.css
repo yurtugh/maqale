@@ -964,3 +964,183 @@
   padding-inline-start: 13px;
   text-align: start;
 }
+/* Editorial editions. The flow is the same box in preview and print. */
+.paper.story:is(.in-photo, .in-essay, .in-report) {
+  --side: 62px;
+  --body-size: 0.72;
+  --rhythm: 1.85;
+  --gap: 14px;
+  --heading-gap: 24px;
+  --title-size: 66px;
+  --h-size: 29px;
+  --photo: 240px;
+  --quote-size: 29px;
+}
+.paper.story:is(.in-photo, .in-essay, .in-report).en {
+  --body-size: 0.79;
+  --rhythm: 1.59;
+  --title-size: 57px;
+}
+.paper.story:is(.in-photo, .in-essay, .in-report) .flow {
+  bottom: 92px;
+}
+.paper.story:is(.in-photo, .in-essay, .in-report) .flow .lead {
+  color: var(--tone);
+}
+.paper.story:is(.in-photo, .in-essay, .in-report) .running {
+  direction: rtl;
+}
+.paper.story:is(.in-photo, .in-essay, .in-report) .folio {
+  border-top: 1px solid var(--line);
+}
+.paper.story:is(.in-photo, .in-essay) .flow blockquote:not(.longQuote) {
+  border-block: 1px solid var(--gold);
+  padding: 16px 0;
+  margin: 20px 0;
+  color: var(--tone);
+}
+.paper.in-photo.opener.illustrated .running {
+  display: none;
+}
+.paper.in-photo.opener.illustrated .flow {
+  top: 0;
+  inset-inline: 0;
+  padding-inline: var(--side);
+  --photo: 480px;
+}
+.paper.in-photo.opener.illustrated .inside {
+  margin-inline: calc(-1 * var(--side));
+  margin-bottom: 24px;
+}
+.paper.in-photo.opener.illustrated .inside figcaption {
+  margin-inline: var(--side);
+}
+.paper.in-photo:not(.opener) .flow,
+.paper.in-photo.opener:not(.illustrated) .flow {
+  column-count: 2;
+  column-gap: 39px;
+  column-fill: balance;
+  --body-size: 0.69;
+  --rhythm: 1.83;
+  --quote-size: 24px;
+  --h-size: 25px;
+}
+.paper.in-photo.en .flow {
+  --body-size: 0.78;
+  --rhythm: 1.62;
+}
+.paper.in-photo .lead {
+  column-span: all;
+}
+.paper.in-photo .flow blockquote.longQuote {
+  break-inside: auto;
+}
+.paper.in-essay .flow {
+  --photo: 232px;
+  --title-size: 62px;
+}
+.paper.in-essay .flow > :is(p, h3:not(.lead), blockquote) {
+  margin-inline-end: 152px;
+}
+.paper.in-essay .flow .inside {
+  position: relative;
+}
+.paper.in-essay .flow .inside figcaption {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  margin-top: 22px;
+  border-top: 3px solid var(--gold);
+  padding-top: 10px;
+  width: 124px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.paper.in-essay .flow blockquote:not(.longQuote) {
+  border: none;
+  font-size: 32px;
+  line-height: 1.55;
+  padding: 0;
+  margin-inline-end: 0;
+}
+.paper.in-essay.opener:has(figcaption) .flow blockquote:not(.longQuote) {
+  margin-inline-end: 152px;
+}
+.paper.in-essay .flow .inside.fullCaption figcaption {
+  position: static;
+  width: auto;
+  border: none;
+  margin: 4px 0;
+  padding: 0;
+}
+.paper.in-report {
+  --side: 54px;
+}
+.paper.in-report .running {
+  border-top: 7px solid var(--tone);
+  height: 59px;
+  padding-top: 8px;
+}
+.paper.in-report .flow {
+  top: 120px;
+  --h-size: 26px;
+  --title-size: 52px;
+  --photo: 220px;
+  --gap: 13px;
+}
+.paper.in-report.withNotes .flow {
+  inset-inline-end: 275px;
+}
+.reportNotes {
+  position: absolute;
+  inset-inline-end: 62px;
+  top: 124px;
+  width: 180px;
+  font: 17px/1.65 var(--captionface);
+  color: var(--tone);
+  overflow-wrap: anywhere;
+}
+.reportNotes > div {
+  padding: 14px 0;
+  border-top: 2px solid var(--gold);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.paper.in-report .flow h3:not(.lead) {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.paper.in-report .flow blockquote {
+  padding-inline-start: 18px;
+  border-inline-start: 5px solid var(--gold);
+  font-size: 24px;
+}
+.paper.in-dossier .folio b {
+  display: none;
+}
+.paper.in-dawn .flow {
+  column-rule: none;
+}
+.in-photo .secondaryPhoto {
+  display: block;
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+  object-position: 50% 40%;
+  column-span: all;
+  margin-bottom: 28px;
+}
+.in-essay .secondaryPhoto {
+  position: absolute;
+  inset-inline-end: 62px;
+  top: 115px;
+  width: 126px;
+  height: 325px;
+  object-fit: cover;
+  object-position: 62% center;
+}
+.paper.in-essay:has(.secondaryPhoto) .flow blockquote:not(.longQuote) {
+  margin-inline-end: 152px;
+}

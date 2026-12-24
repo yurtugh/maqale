@@ -5,7 +5,7 @@ const fs = require('node:fs'),
   const b = await chromium.launch()
   try {
     const p = await b.newPage({ viewport: { height: 1024, width: 1024 } })
-    await p.setContent('<body style="margin:96px">' + fs.readFileSync('Maqale.svg', 'utf8') + '</body>')
+    await p.setContent('<body style="margin:0">' + fs.readFileSync('Maqale.svg', 'utf8') + '</body>')
     await p.screenshot({ path: 'out/icon.png', omitBackground: true })
   } finally {
     await b.close()

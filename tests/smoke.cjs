@@ -25,7 +25,7 @@ const { launch } = require('./launch.cjs')
         .allTextContents()
         .then((a) => a.join('').replace(/\s+/g, ''))
     const original = await txt()
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 9; i++) {
       let preview = await p.locator('#styles [data-act="interior:' + i + '"] .flow').textContent()
       await act('interior:' + i)
       assert.equal(await p.locator('#measure .opener .flow').textContent(), preview)
@@ -77,7 +77,7 @@ const { launch } = require('./launch.cjs')
       '#154941',
     )
     await act('part:inside')
-    for (let n = 0; n < 6; n++) {
+    for (let n = 0; n < 9; n++) {
       await act('interior:' + n)
       assert.equal(
         (await p.locator('#measure .flow p').allTextContents()).join('').replace(/\s+/g, ''),

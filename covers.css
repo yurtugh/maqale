@@ -481,7 +481,13 @@
   transform: rotate(180deg);
   height: 54%;
 }
+.edition.art-safe.branded .splitname,
+.edition.art-safe.branded.t-UT .titlebox {
+  top: var(--after-mast, 222px);
+}
 .edition.art-safe .mast {
+  width: auto;
+  min-width: 0;
   right: 48%;
   border-bottom: 0;
   background: none;
@@ -580,4 +586,63 @@
   left: var(--edge);
   right: 38%;
   width: auto;
+}
+.edition .enline[dir='rtl'] {
+  direction: rtl;
+  font: normal 23px/1.5 KitabTom;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.paper.edition:is(.t-PE, .t-PL) .orn {
+  display: none;
+}
+.paper.edition:is(.t-PE, .t-PL) .full {
+  object-fit: cover;
+}
+.paper.edition:is(.t-PE, .t-PL) .labelcut {
+  background: none;
+  color: var(--shine);
+  padding: 0;
+  clip-path: none;
+  font: 23px TorBold;
+  margin-bottom: 12px;
+}
+.paper.edition:is(.t-PE, .t-PL).en .labelcut {
+  font: 600 14px Helvetica;
+  letter-spacing: 3px;
+}
+.paper.edition:is(.t-PE, .t-PL).tr-G .headline span {
+  background: none;
+  color: var(--stock);
+  filter: none;
+  text-shadow: 0 2px 12px #0006;
+}
+.paper.edition:is(.t-PE, .t-PL) .enline[dir='ltr'] {
+  font: italic 25px Georgia;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--stock);
+}
+.paper.edition.t-PE .titlebox {
+  right: 44%;
+  left: 49px;
+}
+.paper.edition.t-PL:not(.art-safe) .titlebox {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 61px 54px;
+  background: var(--tone);
+  border-top: 6px solid var(--gold);
+}
+.paper.edition.t-PL.m-V:not(.art-safe) .titlebox {
+  right: 98px;
+}
+.paper.edition.t-PL:has(.teasers):not(.art-safe) .titlebox {
+  bottom: var(--bottom);
+}
+.paper.edition.t-PL.art-safe .titlebox {
+  padding: 24px;
+  background: var(--tone);
+  border-top: 5px solid var(--gold);
 }

@@ -165,15 +165,29 @@ handle('pdf', async (name) => {
   await writeFile(result.filePath, pdf)
   return true
 })
+let rendererReady = false
+const pendingCommands = []
+handle('ready', () => {
+  rendererReady = true
+  for (const name of pendingCommands.splice(0)) win.webContents.send('command', name)
+})
 function command(name) {
-  return () => win?.webContents.send('command', name)
+  return () => {
+    if (!win) create()
+    if (!rendererReady) pendingCommands.push(name)
+    else win.webContents.send('command', name)
+  }
 }
 function create() {
+  rendererReady = false
   win = new BrowserWindow({
     width: 1450,
     height: 950,
-    minWidth: 1020,
-    minHeight: 700,
+    minWidth: 920,
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 22 } }
+      : {}),
+    minHeight: 640,
     backgroundColor: '#11130f',
     show: false,
     webPreferences: {
@@ -208,6 +222,7 @@ function create() {
   win.on('closed', () => {
     job?.abort()
     translationJob?.ctl.abort()
+    pendingCommands.length = 0
     win = null
   })
   win.loadFile(page)
@@ -252,9 +267,12 @@ else {
         {
           label: 'View',
           submenu: [
-            { role: 'resetZoom' },
-            { role: 'zoomIn' },
-            { role: 'zoomOut' },
+            { label: 'Fit Pages', accelerator: 'Cmd+0', click: command('fit') },
+            { label: 'Zoom In', accelerator: 'Cmd+=', click: command('more') },
+            { label: 'Zoom Out', accelerator: 'Cmd+-', click: command('less') },
+            { label: 'Toggle Inspector', accelerator: 'Cmd+Option+I', click: command('panel') },
+            { label: 'Toggle Navigator', accelerator: 'Cmd+Option+S', click: command('navigator') },
+            { type: 'separator' },
             { role: 'togglefullscreen' },
           ],
         },
@@ -267,5 +285,7 @@ else {
     })
   })
 
-  app.on('window-all-closed', () => app.quit())
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin' || smoke) app.quit()
+  })
 }

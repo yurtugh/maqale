@@ -1,7 +1,7 @@
 // Page-level typography is set before pagination and is carried into the static print/export nodes.
 function decorateStory(c, doc, n, key) {
   c.classList.toggle('verso', n % 2 === 0)
-  c.classList.toggle('heading-first', ['classic', 'dawn', 'dossier'].includes(key))
+  c.classList.toggle('heading-first', ['classic', 'dawn', 'dossier', 'essay', 'report'].includes(key))
   const mast = c.querySelector('.running'),
     folio = c.querySelector('.folio')
   const brand = mast.querySelector('.logo')
@@ -27,8 +27,28 @@ function decorateStory(c, doc, n, key) {
       mast.firstElementChild.remove()
     }
   }
+  if (['photo', 'essay', 'report'].includes(key)) {
+    if (n > 1 && brand) mast.firstElementChild.textContent = issueName
+    if (key === 'report' && n === 1) {
+      const rail = document.createElement('div')
+      rail.className = 'reportNotes'
+      const parts = doc.body
+        .split(/\n/)
+        .filter((v) => /^#{1,4} /.test(v))
+        .slice(0, 5)
+      for (const [idx, line] of parts.entries()) {
+        const item = document.createElement('div')
+        item.textContent = num(idx + 1) + '   ' + line.replace(/^#+ /, '')
+        rail.append(item)
+      }
+      if (parts.length > 1) {
+        c.classList.add('withNotes')
+        c.append(rail)
+      }
+    }
+  }
   if (brand && key === 'classic') {
-    folio.querySelector('.folio-title').textContent = issueName + '  ·  ' + doc.title
+    folio.querySelector('.folio-title').textContent = doc.title
     if (n === 1) {
       const imprint = document.createElement('div')
       imprint.className = 'imprint'

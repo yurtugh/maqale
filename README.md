@@ -1,5 +1,7 @@
 # Maqale
 
+Version 0.2 adds Photo essay and Color plate covers, plus Photo essay, Long read and Field report interiors. The Mac editor keeps navigation on the left and formatting on the right. Use ⌥⌘S for the navigator, ⌥⌘I for the inspector, and ⌘0 to fit the paper. The default application theme is YURTUGH.
+
 Maqale is an Apple Silicon Mac app for creating Uyghur and English magazine articles. Import public HTTPS links or local files, review the extracted text, and edit the article before choosing a cover, interior layout and print palette. Drafts live in the app’s local Library. Use Settings → Library to back up drafts or import a prototype backup.
 
 Link import defaults to **Import & translate**. Codex receives cleaned text, language guidance and matching glossary entries. Maqale reads the shared Terjiman glossary and the language sections of the installed Terjiman skill on each run. It does not write back. If those local resources are absent, the Translation settings show the fallback. Use Original only to skip Codex.
@@ -17,6 +19,8 @@ The repository includes a type-only development build. The production pack with 
 To package the Mac build, ensure Electron has initialized with `node -p "require('electron')"` and install the Playwright Chromium browser for icon rendering. Run `npm run pack`. The locally signed app is in dist/mac-arm64. This build has no Apple notarization or automatic updates.
 
 ## Verification
+
+- With the local production pack, run `node tests/editor.cjs` for the navigator, themes, three PDF proofs and table imports. Run `node tests/covers.cjs` for 88 gallery geometry checks.
 
 - `npm test` exercises settings, layout previews, pagination, reloading, native PDF creation and a public HTTPS import in a temporary profile.
 - `node tests/exports.cjs` exercises standalone HTML, plain text, editable files and batch ZIP export. Set LEGACY_TEST to a prototype backup fixture to exercise imports.

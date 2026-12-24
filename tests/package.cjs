@@ -37,6 +37,18 @@ const assert = require('node:assert/strict')
         .locator('.proofSlot img')
         .evaluateAll((a) => a.length > 3 && a.every((i) => i.naturalWidth > 0)),
     )
+    await p.locator('dialog .modalTop button').click()
+    await p.close()
+    const fresh = app.waitForEvent('window', { timeout: 7000 })
+    await app.evaluate(({ Menu }) =>
+      Menu.getApplicationMenu()
+        .items.find((i) => i.label === 'File')
+        .submenu.items.find((i) => i.label === 'New Article')
+        .click(),
+    )
+    const reopened = await fresh
+    await reopened.waitForSelector('#body', { timeout: 7000 })
+    console.log('Reopened using File > New Article after closing the last window')
     console.log('installed build, import, image previews and account check passed')
   } finally {
     await app.close()
