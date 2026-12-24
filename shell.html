@@ -18,7 +18,7 @@
 <div id="worktabs" class="switch"><button data-act="write"><i data-i="pen-line"></i>Text</button><button data-act="design"><i data-i="book-open"></i>Design</button></div>
 <div class="row end"><button class="icon" title="App theme" data-act="themes"><i data-i="palette"></i></button><span class="sync"></span><button data-act="nextReview" class="ghost" id="nextReview">Next review</button><button data-act="export" class="white" aria-label="Export article"><i data-i="download"></i>Export</button></div>
 </header>
-<main><aside id="sidebar">
+<main><nav id="navigator" aria-label="Document navigation"></nav><aside id="sidebar">
 <section id="article" hidden></section>
 <div class="designTitle"><div class="switch" id="designNav"></div></div>
 <section class="stylePanel"><h2><span id="stylesTitle">Cover layout</span><button data-act="layouts" class="textbtn">See all<i data-i="chevron-right"></i></button></h2><div id="styles"></div><div id="coverControls"></div></section>
@@ -29,7 +29,7 @@
 </aside>
 <div class="studio">
 <div class="tools">
-<div class="row"><button data-act="panel" class="icon" title="Show or hide tools"><i data-i="panel-left"></i></button><span class="divider"></span><div class="switch" id="mode"></div></div>
+<div class="row"><button class="icon" data-act="navigator" title="Show or hide navigator"><i data-i="panel-left"></i></button><button class="icon" data-act="panel" title="Show or hide inspector"><i data-i="panel-left"></i></button><span class="divider"></span><div class="switch" id="mode"></div></div>
 <div class="row zoom"><button class="icon" data-act="less" title="Zoom out"><i data-i="minus"></i></button><button id="scale" data-act="fit" title="Fit pages"></button><button class="icon" data-act="more" title="Zoom in"><i data-i="plus"></i></button><span class="divider"></span><button class="icon" data-act="focus" title="Focus preview"></button></div>
 </div>
 <div id="stage"><div id="scroller"><div id="spread"></div></div><button class="turn prev" data-act="prev" title="Previous page"><i data-i="chevron-left"></i></button><button class="turn next" data-act="next" title="Next page"><i data-i="chevron-right"></i></button></div>

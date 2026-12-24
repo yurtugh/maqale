@@ -222,7 +222,7 @@ function isUyghurText(text) {
   const count = (text.match(/[ەېۇۆۈۋڭھ]/gu) || []).length
   return count >= 3 && count / letters.length > 0.05 && /[ەېۇۆۈۋڭ]/u.test(text)
 }
-window.maqale.onTranslationProgress(({ id, stage, part, total, matched }) => {
+window.maqale?.onTranslationProgress(({ id, stage, part, total, matched }) => {
   const x = get(id)
   if (!x?.translating || id !== translatingId) return
   x.phase =

@@ -1,5 +1,15 @@
-const insideNames = ['YURTUGH', 'Gazette', 'Dispatch', 'Journal', 'Handbook', 'Feature']
-const insideKeys = ['classic', 'dawn', 'ink', 'folio', 'dossier', 'panorama']
+const insideNames = [
+  'YURTUGH',
+  'Gazette',
+  'Dispatch',
+  'Journal',
+  'Handbook',
+  'Feature',
+  'Photo essay',
+  'Long read',
+  'Field report',
+]
+const insideKeys = ['classic', 'dawn', 'ink', 'folio', 'dossier', 'panorama', 'photo', 'essay', 'report']
 const axis = [
   ['Masthead', { C: 'Centered', R: 'Underlined', B: 'Color band', V: 'Spine' }],
   [
@@ -11,6 +21,8 @@ const axis = [
       SP: 'Split',
       TB: 'Tilted band',
       BL: 'Lower left',
+      PE: 'Photo essay',
+      PL: 'Color plate',
     },
   ],
   ['Fade', { TB: 'Two edges', DG: 'Diagonal', SD: 'Side', BT: 'Deep bottom' }],
@@ -39,6 +51,8 @@ const setNames = [
   'Horizon',
   'Margin',
   'Frontier',
+  'Photo essay',
+  'Color plate',
 ]
 const combos = [
   ...MASTER,
@@ -47,6 +61,8 @@ const combos = [
   ['C', 'UT', 'TB', 'FR', '2C', 'G'],
   ['V', 'SP', 'BT', 'BR', 'SB', 'O'],
   ['R', 'BR', 'DG', 'SH', 'VL', 'H'],
+  ['R', 'PE', 'BT', 'DI', 'SB', 'G'],
+  ['R', 'PL', 'BT', 'DI', 'SB', 'G'],
 ]
 function tuple(x) {
   return (
@@ -141,7 +157,7 @@ function coverPage(x) {
   let year = new Date().getFullYear(),
     label =
       x.sampleArt || x.id === 'sample' ? (en ? 'Photo essay' : 'سۈرەتلىك ماقالە') : en ? 'Feature' : 'ماقالە'
-  let mast = brand
+  let mastHTML = brand
     ? '<div class="mast"><div class="stamp"><img class="mk" alt="" src="' +
       assets.mk +
       '"><div class="imprint"><img class="wm" alt="YURTUGH" src="' +
@@ -174,7 +190,10 @@ function coverPage(x) {
     '</span>' +
     (rest ? ' <span class="accentline">' + esc(rest) + '</span>' : '') +
     (b ? '<span class="secondary">' + esc(b) + '</span>' : '')
-  let teaser = x.tease === false ? [] : teaserText(x).slice(0, { SB: 1, R3: 3, VL: 3, '2C': 2 }[te])
+  let teaser =
+    x.tease === false || (['PE', 'PL'].includes(t) && x.tease !== true)
+      ? []
+      : teaserText(x).slice(0, { SB: 1, R3: 3, VL: 3, '2C': 2 }[te])
   let tags = teaser.length
     ? '<div class="teasers">' +
       teaser
@@ -193,7 +212,7 @@ function coverPage(x) {
   c.innerHTML =
     (art ? '<img src="' + art + '" class="full" alt="">' : '<div class="abstract"></div>') +
     '<div class="mist"></div><div class="artfade"></div><div class="baseveil"></div><div class="orn"></div>' +
-    mast +
+    mastHTML +
     high +
     '<div class="titlebox">' +
     (brand ? '<div class="labelcut">' + label + '</div>' : '') +
@@ -231,8 +250,26 @@ function coverPage(x) {
       }
     }
   }
-  let size = en ? 89 : 99
-  let maxHeight = t === 'SP' ? 355 : t === 'UT' ? 365 : t === 'TB' ? 316 : 423
+  const mast = c.querySelector('.mast')
+  if (safe && brand)
+    c.style.setProperty('--after-mast', Math.max(175, mast.offsetTop + mast.offsetHeight + 24) + 'px')
+  function collides() {
+    const blocks = [mast, box, split, tips].filter((node) => node?.isConnected)
+    const rects = blocks.map((node) => node.getBoundingClientRect())
+    const edge = c.getBoundingClientRect()
+    return rects.some(
+      (a, i) =>
+        a.top < edge.top - 1 ||
+        a.bottom > edge.bottom + 1 ||
+        a.left < edge.left - 1 ||
+        a.right > edge.right + 1 ||
+        rects
+          .slice(i + 1)
+          .some((b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top),
+    )
+  }
+  let size = ['PE', 'PL'].includes(t) ? (en ? 73 : 83) : en ? 89 : 99
+  let maxHeight = t === 'PL' ? 375 : t === 'SP' ? 355 : t === 'UT' ? 365 : t === 'TB' ? 316 : 423
   if (tips && te === 'VL' && t !== 'UT' && !safe && !['BR', 'BL', 'SP'].includes(t))
     maxHeight = Math.min(maxHeight, 1123 - 285 - tips.offsetHeight - (t === 'TB' ? 78 : 0))
   if (safe && t === 'UT') maxHeight = 330
@@ -240,7 +277,8 @@ function coverPage(x) {
     c.style.setProperty('--fs', size + 'px')
     while (
       size > 23 &&
-      (box.scrollHeight > maxHeight ||
+      (collides() ||
+        box.scrollHeight > maxHeight ||
         h.scrollWidth > h.clientWidth + 1 ||
         (split && (split.scrollHeight > 240 || split.scrollWidth > split.clientWidth + 1)))
     ) {
@@ -249,13 +287,21 @@ function coverPage(x) {
     }
   }
   fit()
-  if (tips && (box.scrollHeight > maxHeight + 12 || box.offsetTop < 157 || tips.offsetHeight > 435)) {
+  if (
+    tips &&
+    (collides() ||
+      box.scrollHeight > maxHeight + 12 ||
+      (t !== 'UT' && box.offsetTop < 157) ||
+      tips.offsetHeight > 435)
+  ) {
     tips.remove()
+    issue.push('Cover teasers hidden for space. Try a shorter headline or another layout.')
     c.style.setProperty('--bottom', '64px')
     size = en ? 74 : 83
     fit()
   }
   if (
+    collides() ||
     box.scrollHeight > maxHeight + 15 ||
     h.scrollWidth > h.clientWidth + 1 ||
     (split && split.scrollWidth > split.clientWidth + 2)
@@ -350,6 +396,8 @@ function thumbnails(root, full = false) {
   let inside = designTab === 'inside',
     choice = inside ? inner(d) : combos.findIndex((v) => v.join() === specFor(d).join())
   let options = (inside ? insideNames : setNames).map((label, i) => ({ label, i }))
+  if (inside) options = [...options.slice(6), ...options.slice(0, 6)]
+  if (!inside && full) options = [...options.slice(-2), ...options.slice(0, -2)]
   if (!inside && !full) {
     let list = choice < 0 ? [-1, 0, 2] : [choice, (choice + 1) % combos.length, (choice + 2) % combos.length]
     options = list.map((i) => (i === -1 ? { label: 'Custom', i } : options[i]))
@@ -438,7 +486,7 @@ function customize() {
     '<div class="axis">' +
       rows +
       '</div><label class="toggle"><input type="checkbox" id="tease" ' +
-      (d.tease !== false ? 'checked' : '') +
+      ((d.tease ?? !['PE', 'PL'].includes(spec[1])) ? 'checked' : '') +
       '>Use section headings as teasers</label><label class="toggle"><input type="checkbox" id="protect" ' +
       ((d.protect ?? d.art === 'highland') ? 'checked' : '') +
       '>Keep text away from a subject on the right</label><p class="hint">Teasers appear when your article has ## headings. Subject protection takes priority over headline position. The masthead follows your YURTUGH setting.</p>',

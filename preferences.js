@@ -43,7 +43,7 @@ const series = (id) => Object.keys(collections).find((n) => collections[n].inclu
 const defaults = {
   autoTranslate: true,
   size: 100,
-  interior: 0,
+  interior: 7,
   palette: 8,
   brand: !!LOCAL_EXCERPTS,
   amount: 3,
@@ -323,6 +323,8 @@ function preferencesView(section = 'appearance') {
 }
 window.maqale?.onCommand((key) => {
   if (dialog.open) return
+  if (['panel', 'navigator', 'fit', 'more', 'less'].includes(key) && document.body.matches('.home,.writing'))
+    return
   if (key === 'pdf' || key === 'export') {
     if (document.body.classList.contains('home')) return notice('Open an article first.')
     if (key === 'pdf' && !d.pending) {
