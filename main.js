@@ -226,6 +226,7 @@ function cover(doc, back = false) {
     fade.style.backgroundSize = 'cover'
   }
   if (quote.length > 150) c.classList.add('longBack')
+  if (['bleed', 'framed'].includes(style)) imageSlot(c.querySelector('img.full'), doc, 'back')
   measure.append(c)
   const copy = c.querySelector('.rearCopy'),
     text = c.querySelector('.backline'),
@@ -403,6 +404,7 @@ function layoutStory(d, pages, firstOnly = false) {
     const pic = el('inside', 'figure')
     pic.innerHTML =
       '<img src="' + src + '" alt="">' + (caption ? '<figcaption>' + esc(caption) + '</figcaption>' : '')
+    imageSlot(pic.firstElementChild, d, secondary ? 'secondary' : 'inside', sectionNo)
     if (secondary) pic.classList.add('secondPlate')
     else if (d.innerArt != null || d.usePhoto) {
       pic.classList.add('portraitPlate')
@@ -588,6 +590,7 @@ function draw(reset = false) {
   actual = zoom || Math.min((w - 8 * (items.length - 1)) / (794 * items.length), h / 1123)
   actual = Math.max(0.05, actual)
   $('#spread').replaceChildren(...items.map((a) => frame(a, actual)))
+  markPhotoControls()
   editorTools()
   $('#scale').textContent = Math.round(100 * actual) + '%'
   $('#mode').innerHTML = ['Page', 'Spread']
@@ -975,6 +978,12 @@ function act(action, button) {
     case 'photoSlot':
       photoEditor(+val)
       break
+    case 'changeCurrent': {
+      const img = $('#spread .story img[data-slot]') || $('#measure .story img[data-slot]')
+      if (img) changeImage(img)
+      else photoEditor()
+      break
+    }
     case 'photos':
       photoEditor()
       break
@@ -1427,7 +1436,7 @@ function persist(x = d, keepTime = false, protect = false) {
   let ticket
   try {
     if (protect || localStorage.getItem(key)) {
-      const { pic, backPic, photos, artOptions, ...fields } = x
+      const { pic, backPic, photos, changesByImage, artOptions, ...fields } = x
       ticket = JSON.stringify({ id: x.id, fields, version: crypto.randomUUID() })
       localStorage.setItem(key, ticket)
     }

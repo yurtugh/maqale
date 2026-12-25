@@ -117,7 +117,13 @@ function extras(obj) {
   if ([0, 1, 2].includes(obj.innerArt)) result.innerArt = obj.innerArt
   if (tuple(obj.spec)) result.spec = obj.spec
   if (Array.isArray(obj.changes)) result.changes = obj.changes.filter(tuple).slice(-24)
-  return { ...result, photos: restorePhotos(obj), ...readArt(obj), ...readEdition(obj) }
+  return {
+    ...result,
+    photos: restorePhotos(obj),
+    changesByImage: restoredChanges(obj),
+    ...readArt(obj),
+    ...readEdition(obj),
+  }
 }
 const dropWords = (s, len) => (s.length <= len ? s : s.slice(0, len).replace(/\s+\S*$/, '') + '…')
 function teaserText(x) {
@@ -230,6 +236,7 @@ function coverPage(x) {
     (x.subtitle ? '<div class="enline" dir="' + dir(x.subtitle) + '">' + esc(x.subtitle) + '</div>' : '') +
     '</div>' +
     tags
+  imageSlot(c.querySelector('img.full'), x, 'cover')
   measure.append(c)
   const box = c.querySelector('.titlebox'),
     h = c.querySelector('h1'),
@@ -445,12 +452,10 @@ function designPanel() {
   palette($('#colorPanel'))
   if (inside) {
     $('#insideControls').innerHTML =
-      action(
-        'photos',
-        'Section images' + (d.photos?.length ? ' · ' + d.photos.length : ''),
-        'image',
-        'wide photoButton',
-      ) +
+      '<div class="quickImageRow">' +
+      action('changeCurrent', 'Change image', 'image', 'wide photoButton') +
+      ib('photos', 'settings-2', 'Section images') +
+      '</div>' +
       '<h2>Opening photo</h2><div class="switch">' +
       [
         ['hide', 'None'],

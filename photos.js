@@ -317,3 +317,171 @@ function photoEditor(index = 0) {
     }
   })
 }
+
+// A direct replacement belongs to a single occurrence of the source, not to every
+// page that happens to use the same photograph. Keep the base artwork intact.
+function imageSlot(img, doc, kind, section = 0) {
+  if (!img) return
+  const source = img.getAttribute('src')
+  const id =
+    Object.keys(uris).find((k) => assets[k] === source) ||
+    blockHash(
+      [
+        source.length,
+        source.slice(0, 128),
+        source.slice(source.length >> 1, (source.length >> 1) + 180),
+        source.slice(-180),
+      ].join(':'),
+    )
+  const key = kind + '-' + section + '-' + id
+  img.dataset.slot = key
+  img.dataset.section = section
+  const replacement = doc.changesByImage?.[key]
+  if (replacement) img.src = replacement
+}
+function restoredChanges(obj) {
+  return Object.fromEntries(
+    Object.entries(obj.changesByImage || {}).filter(
+      ([key, pic]) => /^(cover|back|inside|secondary)-\d+-[a-z0-9]+$/i.test(key) && jpeg(pic),
+    ),
+  )
+}
+function markPhotoControls() {
+  for (const img of $$('#spread img[data-slot]')) {
+    img.draggable = false
+    const target = img.closest('.cover,.back') || img
+    const name = ugUI ? localText('Change image') : 'Change image'
+    target.title = name
+    target.tabIndex = 0
+    target.setAttribute('role', 'button')
+    target.setAttribute('aria-label', name)
+    target.onclick = () => {
+      if (!editing) changeImage(img)
+    }
+    target.onkeydown = (e) => {
+      if (!editing && ['Enter', ' '].includes(e.key)) {
+        e.preventDefault()
+        changeImage(img)
+      }
+    }
+  }
+}
+async function referenceJPEG(img) {
+  if (jpeg(img.src)) return img.src
+  const photo = new Image()
+  photo.src = img.src
+  await photo.decode()
+  const canvas = document.createElement('canvas')
+  const scale = Math.min(1, 1800 / Math.max(photo.naturalWidth, photo.naturalHeight))
+  canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale))
+  canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale))
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#faf8f2'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(photo, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.9)
+}
+function changeImage(img) {
+  const doc = d,
+    key = img.dataset.slot,
+    section = Number(img.dataset.section)
+  const portrait = /^(cover|back)-/.test(key)
+  const existing = doc.changesByImage?.[key]
+  const item = !portrait && doc.photos?.find((a) => a.section === section && a.mode !== 'off')
+  const active = photoTask?.direct === key && photoTask.id === doc.id
+  popup(
+    'Change image',
+    '<div class="simplePhoto"><img class="photoSample" src="' +
+      img.src +
+      '" alt=""><div class="housePhoto">' +
+      icon('sparkles') +
+      '<b>YURTUGH</b><small>Codex · ImageGen</small></div><textarea id="changePrompt" dir="auto" rows="3" maxlength="960" placeholder="What should change? (optional)"></textarea></div>',
+    (existing ? btn('restoreImage', 'Restore original', 'ghost', 'id="restoreImage"') : '') +
+      (active
+        ? btn('stopImage', 'Cancel', 'ghost', 'id="stopImage"')
+        : btn('replaceImage', 'Change image', 'primary', 'id="replaceImage"')),
+  )
+  const input = $('#changePrompt')
+  const visible = () => input.isConnected && dialog.open
+  const update = (pic) => {
+    const changes = { ...doc.changesByImage }
+    if (pic) changes[key] = pic
+    else delete changes[key]
+    doc.changesByImage = changes
+    doc.ready = false
+    persist(doc)
+    if (visible()) close()
+    if (d === doc && !document.body.matches('.home,.writing')) render()
+    else if (document.body.matches('.home')) refresh()
+  }
+  if (active) {
+    input.value = photoTask.text
+    input.disabled = true
+    photoTask.dialog = input
+    bindDialog('stopImage', () => {
+      photoTask.cancel = true
+      window.maqale.cancel()
+      close()
+    })
+    return
+  }
+  if (existing) bindDialog('restoreImage', () => update(null))
+  const submit = $('#replaceImage')
+  bindDialog('replaceImage', async () => {
+    if (photoTask || task || fastId) return fail('ImageGen is busy.')
+    const request = { id: doc.id, direct: key, dialog: input, text: input.value.trim() }
+    photoTask = request
+    submit.disabled = input.disabled = true
+    const stop = el('ghost', 'button')
+    stop.textContent = 'Cancel'
+    submit.before(stop)
+    stop.onclick = () => {
+      request.cancel = true
+      if (request.started) window.maqale.cancel()
+      close()
+    }
+    if ($('#restoreImage')) $('#restoreImage').disabled = true
+    submit.textContent = 'Changing image…'
+    try {
+      const pic = await referenceJPEG(img)
+      if (request.cancel) return
+      const a = {
+        ...item,
+        section,
+        style: 0,
+        original: pic,
+        prompt:
+          request.text ||
+          'Keep the subject, scene and composition. Improve lighting and print clarity in the YURTUGH house style.',
+      }
+      let prompt = photoPrompt(doc, a)
+      if (portrait)
+        prompt = prompt
+          .replace('wide 2.25:1', 'vertical A4 210:297')
+          .replace(
+            'Keep the subject within the central horizontal band.',
+            'Keep the subject clear of the upper and lower text areas. No cover text.',
+          )
+      request.started = true
+      const r = await window.maqale.generate({ pic, prompt, portrait })
+      if (request.cancel) return
+      if (r.error || !jpeg(r.pic)) throw Error(r.error || 'ImageGen failed.')
+      if (request.dialog.isConnected && dialog.open) close()
+      update(r.pic)
+      notice('Image changed')
+    } catch (e) {
+      if (request.cancel) return
+      if (request.dialog.isConnected && dialog.open) {
+        changeImage(img)
+        $('#changePrompt').value = request.text
+        fail(e.message)
+      } else notice(e.message)
+    } finally {
+      if (photoTask === request) photoTask = null
+    }
+  })
+  input.onkeydown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submit.click()
+  }
+  input.focus()
+}

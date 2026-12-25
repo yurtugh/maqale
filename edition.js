@@ -333,6 +333,18 @@ for (const type of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercap
       draw()
       return
     }
+    if (
+      type === 'pointerup' &&
+      Math.hypot(e.clientX - m.cx, e.clientY - m.cy) < 3 &&
+      m.node.matches('figure.inside')
+    ) {
+      const image = m.node.querySelector('img[data-slot]')
+      if (image) {
+        shiftBlock(m, 0, 0, false)
+        changeImage(image)
+        return
+      }
+    }
     shiftBlock(m, (e.clientX - m.cx) / m.k, (e.clientY - m.cy) / m.k, type === 'pointerup')
   })
 function handleLayoutKey(e) {

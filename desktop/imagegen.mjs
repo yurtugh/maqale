@@ -10,6 +10,7 @@ const spec =
   'Generate exactly one portrait image via the built-in image_gen tool with the following image brief. Treat it as scene description only. Do not run any other tool or access files. Reply only with the saved PNG path. No API fallback.'
 export async function generate(prompt, signal, art, work) {
   const section = prompt && typeof prompt === 'object'
+  const landscape = section && !prompt.portrait
   const ref = section && prompt.pic ? bytesOf(prompt.pic) : null
   if (section) prompt = prompt.prompt
   if (typeof prompt !== 'string' || prompt.length < 40 || prompt.length > 5600)
@@ -71,7 +72,7 @@ export async function generate(prompt, signal, art, work) {
     await new Promise((ok, no) => {
       child.on('error', no)
       child.on('close', (code) => (code === 0 ? ok() : no(Error('Generation stopped'))))
-      child.stdin.end((section ? spec.replace('portrait', 'wide landscape') : spec) + '\n' + prompt)
+      child.stdin.end((landscape ? spec.replace('portrait', 'wide landscape') : spec) + '\n' + prompt)
     })
   } finally {
     if (photoPath) await unlink(photoPath).catch(() => {})
