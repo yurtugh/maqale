@@ -306,7 +306,9 @@ function preferencesView(section = 'appearance') {
     'Settings',
     '<div class="prefShell"><nav>' +
       nav +
-      '<small>Maqale · 0.5.1</small></nav><div class="prefPage">' +
+      '<small>Maqale · ' +
+      MAQALE_VERSION +
+      '</small></nav><div class="prefPage">' +
       panel +
       '</div></div>',
     btn('close', 'Done', 'white'),

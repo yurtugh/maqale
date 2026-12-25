@@ -254,12 +254,13 @@ function flowPages() {
   pages = []
   if (d.include) pages.push(cover(d))
   layoutStory(d, pages)
-  const locations = new Map()
-  for (const p of pages)
-    for (const h of p.querySelectorAll('h3[data-section]')) locations.set(h.dataset.section, p.dataset.page)
-  for (const p of pages)
-    for (const link of p.querySelectorAll('.indexRow'))
-      link.dataset.folio = locations.get(link.dataset.ref) || ''
+  const links = measure.querySelectorAll('.indexRow')
+  if (links.length) {
+    const locations = new Map()
+    for (const p of pages)
+      for (const h of p.querySelectorAll('h3[data-section]')) locations.set(h.dataset.section, p.dataset.page)
+    for (const link of links) link.dataset.folio = locations.get(link.dataset.ref) || ''
+  }
   if (d.back) pages.push(cover(d, true))
   verifyComposition(publicationCopy(d), pages, issue)
   placeBlocks()
@@ -372,6 +373,14 @@ function layoutStory(d, pages, firstOnly = false) {
   add()
   const arr = magazineLines(d.body)
   const originalLineCount = arr.length
+  const extraPhotos = new Map()
+  if (d.photos?.length) {
+    for (const anchor of pictureAnchors(d, arr)) {
+      if (anchor.line == null) continue
+      const photo = currentPhoto(d, anchor.section)
+      if (photo) extraPhotos.set(anchor.line, photo)
+    }
+  }
   if (inner(d) === 2) {
     const page = flow.parentElement
     const head = el('dispatchHead', 'h3')
@@ -452,11 +461,6 @@ function layoutStory(d, pages, firstOnly = false) {
       }
     }
   }
-  const extraPhotos = new Map(
-    (d.photos?.length ? pictureAnchors(d) : [])
-      .filter((p) => p.line != null && currentPhoto(d, p.section))
-      .map((p) => [p.line, currentPhoto(d, p.section)]),
-  )
   const samplePhoto = d.photo && (d.id === 'sample' || d.sampleArt)
   if (currentPhoto(d, 0)) plate(currentPhoto(d, 0), '')
   else if (d.innerArt != null && d.artOptions?.[d.innerArt]) plate(d.artOptions[d.innerArt].pic, '')
@@ -1040,16 +1044,18 @@ function move(i) {
 function act(action, button) {
   let [fn, val] = action.split(':')
   switch (fn) {
-    case 'credits':
+    case 'credits': {
+      const names = sectionNames(d)
       download(
         '.txt',
         d.photos
-          .map((a) => [sectionNames(d)[a.section], a.url, a.caption, a.mode].filter(Boolean).join('\n'))
+          .map((a) => [names[a.section], a.url, a.caption, a.mode].filter(Boolean).join('\n'))
           .join('\n\n'),
         'text/plain;charset=utf-8',
         'Image credits',
       )
       break
+    }
     case 'photoSlot':
       photoEditor(+val)
       break

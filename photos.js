@@ -119,14 +119,12 @@ async function sourcePhotos(doc, items, withCodex) {
       .sort((a, b) => b.score - a.score)
   } else ranked = good.map((_, id) => ({ id }))
   const picks = []
+  const goal = pictureGoal(doc)
+  const sectionCount = pictureAnchors(doc).length
   for (const verdict of ranked) {
+    if (picks.length >= goal) break
     const a = good[verdict.id]
-    if (a.section >= sectionNames(doc).length) continue
-    if (
-      picks.some((p) => p.section === a.section) ||
-      picks.length >= Math.min(6, Math.max(1, Math.ceil(doc.body.length / 4200)))
-    )
-      continue
+    if (a.section >= sectionCount || picks.some((p) => p.section === a.section)) continue
     picks.push({
       section: a.section,
       url: a.url,
@@ -150,8 +148,8 @@ function currentPhoto(doc, i) {
   return p && p[p.mode]
 }
 function photoPrompt(doc, a) {
-  const rows = pictureAnchors(doc).map((p) => p.context)
-  const idea = [doc.title, sectionNames(doc)[a.section], (rows[a.section] || '').slice(0, 560)].join(' — ')
+  const anchor = pictureAnchors(doc)[a.section]
+  const idea = [doc.title, anchor?.name, anchor?.context.slice(0, 560)].join(' — ')
   const style = [
     'Documentary photograph, natural side lighting, realistic materials. Restrained olive and warm sand color grade.',
     'Axonometric terrain diorama with precise miniature features, thin contour lines, a graphite foundation, a few brushed brass accents. No invented factual routes, markers or labels.',

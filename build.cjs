@@ -38,6 +38,7 @@ let script = buildSync({
     resolveDir: process.cwd(),
     loader: 'js',
   },
+  define: { MAQALE_VERSION: JSON.stringify(require('./package.json').version) },
   bundle: true,
   write: false,
   minify: true,

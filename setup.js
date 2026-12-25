@@ -138,13 +138,11 @@ function fontDialog(fonts = validFonts(d.fonts)) {
     const f = values()
     for (const id of Object.values(f)) if (!(await loadFamily(id))) throw Error('Font unavailable.')
     if (!$('#fontProof')) return
+    const samples = [d.title, d.title, sectionNames(d)[1] || category(d), d.body]
     for (const [i, key] of Object.keys(roles).entries()) {
       const node = $('#fontProof').children[i]
       node.style.fontFamily = (f[key] || ['Display', 'Display', 'Yazma', 'KitabTom'][i]) + ',KitabTom,serif'
-      node.textContent = [d.title, d.title, sectionNames(d)[1] || category(d), d.body][i].slice(
-        0,
-        i === 3 ? 135 : 47,
-      )
+      node.textContent = samples[i].slice(0, i === 3 ? 135 : 47)
       node.dir = 'auto'
     }
   }
@@ -164,7 +162,9 @@ async function checkUpdates(manual) {
   if (!result.error) localStorage.setItem('updateCheck', String(Date.now()))
   popup(
     'Updates',
-    '<p>Maqale 0.5.1</p><p>' +
+    '<p>Maqale ' +
+      MAQALE_VERSION +
+      '</p><p>' +
       (result.available
         ? 'New version available'
         : result.empty
