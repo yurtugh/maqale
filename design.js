@@ -141,6 +141,7 @@ function teaserText(x) {
   return list
 }
 function coverPage(x) {
+  x = publicationCopy(x)
   let [m, t, f, motif, te, tr] = specFor(x),
     brand = branded(x),
     en = textLang(x.title, x.lang) === 'en',
@@ -190,10 +191,8 @@ function coverPage(x) {
       '</span><span>' +
       year +
       '</span></div>'
-  let gap = name.search(/[:：](?=\s|[ء-ۿ])/),
-    a = gap > 0 ? name.slice(0, gap + 1) : name,
-    b = gap > 0 ? name.slice(gap + 1).trim() : ''
-  let words = a.trim().split(/\s+/),
+  // Only the dedicated subtitle field creates a deck. A colon belongs to the headline.
+  let words = name.trim().split(/\s+/),
     high = ''
   if (t === 'SP' && words.length > 1) {
     let i = Math.ceil(words.length / 2)
@@ -206,8 +205,7 @@ function coverPage(x) {
     '<span class="first">' +
     esc(first) +
     '</span>' +
-    (rest ? ' <span class="accentline">' + esc(rest) + '</span>' : '') +
-    (b ? '<span class="secondary" dir="' + dir(b) + '">' + esc(b) + '</span>' : '')
+    (rest ? ' <span class="accentline">' + esc(rest) + '</span>' : '')
   let teaser =
     x.tease === false || (['PE', 'PL'].includes(t) && x.tease !== true)
       ? []
@@ -303,21 +301,15 @@ function coverPage(x) {
   const metrics = getComputedStyle(c)
   const points = (key, def) => parseFloat(metrics.getPropertyValue('--master-' + key)) || def
   const master = (points('headline', 46) * 96) / 72
-  const maxSecond = (points('second', 20) * 96) / 72
-  const baseSize = Math.round(master * (a.length <= 24 ? 1.34 : a.length <= 50 ? 1.14 : 1) * (en ? 0.92 : 1))
+  const baseSize = Math.round(
+    master * (name.length <= 24 ? 1.34 : name.length <= 50 ? 1.14 : 1) * (en ? 0.92 : 1),
+  )
   let size = baseSize
-  const setSize = (n) => {
-    c.style.setProperty('--fs', n + 'px')
-    c.style.setProperty(
-      '--secondary-size',
-      Math.min(maxSecond * (en ? 1.12 : 1.15), Math.max(en ? 19 : 21, n * 0.47)) + 'px',
-    )
-  }
+  const setSize = (n) => c.style.setProperty('--fs', n + 'px')
   let maxHeight = t === 'PL' ? 375 : t === 'SP' ? 355 : t === 'UT' ? 365 : t === 'TB' ? 316 : 423
   if (tips && te === 'VL' && t !== 'UT' && !safe && !['BR', 'BL', 'SP'].includes(t))
     maxHeight = Math.min(maxHeight, 1123 - 285 - tips.offsetHeight - (t === 'TB' ? 78 : 0))
   if (safe && t === 'UT') maxHeight = 330
-  if (t === 'NR' && b && a.length <= 26 && en && !safe) h.style.whiteSpace = 'nowrap'
   function fit() {
     function fits(n) {
       setSize(n)
@@ -339,12 +331,14 @@ function coverPage(x) {
     }
     size = low
     setSize(size)
-    if (size < 38 && h.style.whiteSpace === 'nowrap') {
-      h.style.whiteSpace = 'normal'
-      fit()
-    }
   }
   fit()
+  // Recover a legible full-width setting instead of squeezing a long headline into a rail.
+  if (size < 34 && (name.length > 100 || h.scrollWidth > h.clientWidth + 1)) {
+    c.classList.add('longHeadline')
+    maxHeight = Math.max(maxHeight, 490)
+    fit()
+  }
   if (
     tips &&
     (collides() ||
@@ -355,6 +349,11 @@ function coverPage(x) {
     tips.remove()
     issue.push('Cover teasers hidden for space. Try a shorter headline or another layout.')
     c.style.setProperty('--bottom', '64px')
+    fit()
+  }
+  if (size <= 24 && (box.scrollHeight > maxHeight || h.scrollWidth > h.clientWidth + 1)) {
+    c.classList.add('longHeadline')
+    maxHeight = 660
     fit()
   }
   if (
@@ -441,6 +440,8 @@ function syncPreviewCache() {
   const fields = [
     d,
     d.title,
+    d.headline,
+    d.translation?.headline,
     d.subtitle,
     d.body,
     d.caption,

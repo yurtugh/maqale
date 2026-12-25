@@ -257,3 +257,54 @@
 .paper.house.en .flow .lead .storyDeck {
   text-wrap: balance;
 }
+/* The title is a single text hierarchy, even when it contains punctuation. */
+.paper.edition.longHeadline .titlebox {
+  left: var(--edge);
+  right: var(--far);
+  padding-inline: 0;
+  transform: none;
+}
+.paper.edition.longHeadline .headline,
+.paper.edition.longHeadline .splitname {
+  overflow-wrap: anywhere;
+  hyphens: none;
+  white-space: normal;
+}
+.paper.edition.longHeadline .headline span {
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
+  box-decoration-break: clone;
+}
+.paper.edition .headline[dir='ltr'],
+.paper.house .lead[dir='ltr'] {
+  text-wrap: balance;
+  word-break: normal;
+}
+.paper.house .running > span[dir='auto'],
+.paper.house .folio .folio-title {
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+}
+.paper.house .running > span[dir='auto'] {
+  font-size: 13px;
+}
+.paper.house .folio .folio-title {
+  font-size: 12px;
+}
+.paper.edition.m-V:not(.art-safe) .imprint {
+  width: 86px;
+  align-items: center;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.paper.edition.m-V:not(.art-safe) .wm {
+  max-width: 70px;
+}
+.paper.edition.en .teaser > div {
+  -webkit-line-clamp: 3;
+}

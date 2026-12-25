@@ -1,5 +1,7 @@
 # Maqale
 
+In Text, **Magazine headline** sets the short title used on the cover, inside pages and library cards. Leave it blank to use the automatic suggestion. Maqale keeps the complete title, separate subtitle and article body in the editable project. The translation pass can suggest a concise Uyghur headline separately from the full translation. The plain text export retains the complete title.
+
 ## 0.5.1 · Magazine composition
 
 The production asset collector imports the house master's print sizes and gradients. Automatic layouts compare five rendered headline compositions. Purely Latin drafts with stale Uyghur metadata use the English reading direction.

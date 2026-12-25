@@ -47,12 +47,13 @@ function updateLanguageStatus() {
 }
 function translationData(x) {
   const result = {
-    sourceTitle: String(x.sourceTitle || '').slice(0, 220),
-    sourceSubtitle: String(x.sourceSubtitle || '').slice(0, 135),
+    sourceTitle: String(x.sourceTitle || ''),
+    sourceSubtitle: String(x.sourceSubtitle || ''),
   }
   const t = x.translation
   if (t && typeof t === 'object' && Array.isArray(t.matches)) {
     result.translation = {
+      headline: typeof t.headline === 'string' ? t.headline.slice(0, 52) : '',
       at: Number(t.at) || 0,
       model: String(t.model || '').slice(0, 50),
       parts: Number(t.parts) || 1,
@@ -279,6 +280,7 @@ async function runTranslations() {
       if (!isUyghurText(response.body) && textLang(response.body) === 'en')
         throw Error('Translation did not return Uyghur. Original kept.')
       Object.assign(x, response, {
+        headline: '',
         translating: false,
         translationError: '',
         stopping: false,
