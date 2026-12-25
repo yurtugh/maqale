@@ -87,6 +87,16 @@ const assert = require('node:assert/strict')
     assert.equal(metrics.ratio, 1)
     assert(metrics.size >= 43 && metrics.overflow <= 1 && metrics.font.includes('Georgia'))
     assert.equal(await p.locator('#measure .story').first().getAttribute('dir'), 'ltr')
+    const bodyType = await p
+      .locator('#measure .story .flow p')
+      .first()
+      .evaluate((paragraph) => {
+        const style = getComputedStyle(paragraph)
+        return [style.fontSize, style.lineHeight].map(
+          (value) => Math.round(((parseFloat(value) * 72) / 96) * 10) / 10,
+        )
+      })
+    assert.deepEqual(bodyType, [14, 22])
     await shot('corrected-cover')
     assert.equal(await p.textContent('#measure .headline'), 'The Orchard System')
     assert.equal(await p.textContent('#measure .lead'), 'The Orchard System')

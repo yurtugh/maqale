@@ -133,7 +133,13 @@
   --sectionface: Georgia, serif;
   --titleface: Georgia, serif;
   --captionface: Georgia, serif;
-  --rhythm: 1.56;
+}
+.paper.story.house.en,
+.paper.story.house.en .flow {
+  /* 14 pt Georgia on a 22 pt baseline, matching the older magazine's reading rhythm.
+     Keep the same metrics in pagination's heading lookahead and the printed paragraphs. */
+  --body-size: calc(14 * 96 / 72 / 22);
+  --rhythm: calc(22 / 14);
 }
 .paper.story.house.en .flow h3:not(.lead) {
   font:
@@ -144,7 +150,7 @@
 .paper.story.house.en .flow p {
   text-align: start;
   hyphens: none;
-  line-height: 1.57;
+  line-height: var(--rhythm);
 }
 .paper.story.house.en .flow h3.lead {
   font-family: Georgia, serif;
@@ -185,9 +191,11 @@
 .paper.house .flow .lead {
   overflow-wrap: anywhere;
 }
-.paper.house.in-classic.en .flow p {
-  font-size: calc(var(--master-body, 12pt) * var(--text-scale, 1));
-  line-height: 1.62;
+/* Narrow columns and the dispatch rail still need room for complete words. */
+.paper.story.house.en.in-dawn .flow,
+.paper.story.house.en.in-ink.opener:not(.stackedDispatch) .flow {
+  --body-size: calc(13 * 96 / 72 / 22);
+  --rhythm: calc(21 / 13);
 }
 .paper.house.in-classic.en .flow h3.lead {
   max-width: 100%;
