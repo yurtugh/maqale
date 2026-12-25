@@ -391,7 +391,47 @@ function previewInterior(idx, doc = d) {
   }
   return result[0]
 }
+const previewCache = new Map()
+let previewInputs = []
+function syncPreviewCache() {
+  // Presets themselves are independent of the selected interior. Clear the
+  // single-document cache when any renderer input or available font changes.
+  const fields = [
+    d,
+    d.title,
+    d.subtitle,
+    d.body,
+    d.caption,
+    d.lang,
+    d.layout,
+    d.paperColor,
+    d.coverColor,
+    d.brand,
+    d.art,
+    d.pic,
+    d.innerArt,
+    d.artOptions?.[d.innerArt]?.pic,
+    d.focal,
+    d.usePhoto,
+    d.photo,
+    d.sampleArt,
+    d.size,
+    d.pos,
+    d.tease,
+    d.protect,
+    d.spec?.join(),
+    d.changesByImage,
+    JSON.stringify(d.fonts),
+    directory,
+    ...(d.photos || []).flatMap((a) => [a.section, a.mode, a[a.mode]]),
+  ]
+  if (fields.length !== previewInputs.length || fields.some((v, i) => previewInputs[i] !== v)) {
+    previewCache.clear()
+    previewInputs = fields
+  }
+}
 function thumbnails(root, full = false) {
+  syncPreviewCache()
   let inside = designTab === 'inside',
     choice = inside ? inner(d) : combos.findIndex((v) => v.join() === specFor(d).join())
   let options = (inside ? insideNames : setNames).map((label, i) => ({ label, i }))
@@ -408,7 +448,12 @@ function thumbnails(root, full = false) {
     b.append(label)
     root.append(b)
     let len = issue.length
-    let c = inside ? previewInterior(i) : cover({ ...d, spec: i < 0 ? specFor(d) : combos[i] })
+    const key = (inside ? 'i' : 'c') + i
+    let c = previewCache.get(key)
+    if (!c) {
+      c = inside ? previewInterior(i) : cover({ ...d, spec: i < 0 ? specFor(d) : combos[i] })
+      previewCache.set(key, c)
+    }
     fitFrame(c, b.firstElementChild)
     c.remove()
     issue.length = len

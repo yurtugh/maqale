@@ -1,13 +1,25 @@
+import platform from './platform.cjs'
 import { spawn } from 'node:child_process'
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
 
 const model = 'gpt-6.2-sol'
-const root = path.join(os.homedir(), 'Library', 'Application Support', 'Terjiman')
-const bankPath = path.join(root, 'library', 'glossary.json')
+const bankPath = platform.runtime.bank
 const skillPaths = [
-  '/Applications/Terjiman.app/Contents/Resources/engine/skill/SKILL.md',
+  platform.runtime.skill,
+  ...(platform.runtime.win
+    ? [
+        path.join(
+          process.env.ProgramFiles || 'C:\\Program Files',
+          'Terjiman',
+          'resources',
+          'engine',
+          'skill',
+          'SKILL.md',
+        ),
+      ]
+    : []),
   path.join(os.homedir(), 'Documents', 'Terjiman', 'engine', 'skill', 'SKILL.md'),
 ]
 const normalize = (s) =>
@@ -224,7 +236,13 @@ export async function codex(prompt, signal, format = schema, images = []) {
     let result = '',
       errors = ''
     await new Promise((resolve, reject) => {
-      const p = spawn('codex', [...args, '-'], { cwd: dir, env, signal, timeout: 600000, stdio: 'pipe' })
+      const p = spawn(...platform.command([...args, '-']), {
+        cwd: dir,
+        env,
+        signal,
+        timeout: 600000,
+        stdio: 'pipe',
+      })
       let buffer = ''
       p.stdout.setEncoding('utf8')
       p.stdout.on('data', (data) => {

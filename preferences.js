@@ -283,7 +283,7 @@ function preferencesView(section = 'appearance') {
       docs.length +
       ' saved articles · ' +
       docs.filter((x) => x.archived).length +
-      ' archived · Stored on this Mac</p>' +
+      ' archived · Stored on this device</p>' +
       prefToggle('examples', 'Show examples in Library', examples) +
       opt(
         'backup',
@@ -303,7 +303,7 @@ function preferencesView(section = 'appearance') {
     'Settings',
     '<div class="prefShell"><nav>' +
       nav +
-      '<small>Maqale · 0.4.1</small></nav><div class="prefPage">' +
+      '<small>Maqale · 0.5.0</small></nav><div class="prefPage">' +
       panel +
       '</div></div>',
     btn('close', 'Done', 'white'),

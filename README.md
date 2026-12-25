@@ -1,5 +1,13 @@
 # Maqale
 
+## 0.5 · Apple Silicon and Windows x64 preview
+
+The Windows installer is a per-user NSIS wizard. Use the official Codex CLI, sign in with your own ChatGPT account and restart Maqale after installing Codex if needed. Ctrl+N starts a draft, Ctrl+L opens the library, Ctrl+E exports and Ctrl+P saves PDF. The app reads your own Terjiman glossary under %APPDATA% if present. Back up the Library in Settings before moving computers.
+
+Build the unsigned Windows installer with `npm run pack:win` after npm ci and installing Playwright Chromium. For macOS use `npm run pack`. The private production assets remain separate from the source repository. Cross-build verification covered the installer archive, x64 executable, packaged sources and simulated Windows paths. Windows runtime testing is pending.
+
+See [performance measurements](PERF.md). Run `node --test tests/platform.cjs tests/translation.mjs` for CLI paths, filenames, and translation rules. Use `node tests/search.cjs` for interactive search regressions.
+
 ## 0.4.1 · Apple Silicon preview
 
 Click a photo in Design, enter optional direction and choose Change image. This uses one Codex ImageGen request with the selected photo, article context and the YURTUGH photo rules. Click the same photo again to restore the original. The settings icon beside Change image opens the section manager.
@@ -10,7 +18,7 @@ Use Edit layout to drag objects on the visible page. Arrow keys move the selecti
 
 Normal imports can find and screen source photographs. In Settings → ImageGen choose Off, Review and place or Recreate automatically. Review sends up to six small previews with section context to Codex for a translated import. Original-only imports keep eligible downloaded photos for manual review without an AI request. Auto recreation asks for up to three extra images and uses the subscription. Fast Create has its own three-image workflow. Inside → Change image → settings icon lets you change the assignment, edit the prompt, review generated alternatives or return to the original. Export source credits separately and verify permissions. Screening is fallible.
 
-The Mac build includes an extract of Terjiman language guidance when packaged on a configured machine. It reads personal terms locally. It never bundles a user's glossary. Daily version checks use GitHub Releases in this repository. Downloads are manual. The local build uses ad hoc signing and has no Apple notarization.
+The desktop build includes an extract of Terjiman language guidance when packaged on a configured machine. It reads personal terms locally. It never bundles a user's glossary. Daily version checks use GitHub Releases in this repository. Downloads are manual. The local build uses ad hoc signing and has no Apple notarization.
 
 Tests for this edition use node tests/edition.cjs, node tests/photos.cjs, and node tests/setup.cjs. Set MAQALE_TEST_FONT to an optional local test face. The photo workflow test replays responses.
 
@@ -22,7 +30,7 @@ Fast Create takes one public HTTPS article URL. It runs the Uyghur workflow, sel
 
  The Mac editor keeps navigation on the left and formatting on the right. Use ⌥⌘S for the navigator, ⌥⌘I for the inspector, and ⌘0 to fit the paper. The default application theme is YURTUGH.
 
-Maqale is an Apple Silicon Mac app for creating Uyghur and English magazine articles. Import public HTTPS links or local files, review the extracted text, and edit the article before choosing a cover, interior layout and print palette. Drafts live in the app’s local Library. Use Settings → Library to back up drafts or import a prototype backup.
+Maqale is a desktop app for creating Uyghur and English magazine articles. Import public HTTPS links or local files, review the extracted text, and edit the article before choosing a cover, interior layout and print palette. Drafts live in the app’s local Library. Use Settings → Library to back up drafts or import a prototype backup.
 
 Link import defaults to **Import & translate**. Codex receives cleaned text, language guidance and matching glossary entries. Maqale reads the shared Terjiman glossary and the language sections of the installed Terjiman skill on each run. It does not write back. If those local resources are absent, the Translation settings show the fallback. Use Original only to skip Codex.
 

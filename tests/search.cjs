@@ -1,0 +1,36 @@
+const { launch } = require('./launch.cjs')
+const assert = require('node:assert/strict')
+;(async () => {
+  const { app, p, act, errors } = await launch()
+  try {
+    for (let i = 0; i < 6; i++) {
+      await act('paste')
+      await p.fill('#name', 'Trial ' + i)
+      await p.fill('#body', 'Sample body material for sorting. ' + (i === 5 ? 'uncommonphrase' : ''))
+      await act('library')
+    }
+    const titles = () => p.locator('#shelf [data-act^="load:"] .cardtitle').allTextContents()
+    await p.fill('#query', 'trial')
+    assert.equal((await titles()).length, 6)
+    await p.fill('#query', 'trial 5')
+    assert.deepEqual(await titles(), ['Trial 5'])
+    await p.fill('#query', 'uncommonphrase')
+    assert.deepEqual(await titles(), ['Trial 5'])
+    await p.fill('#query', 'xxyyzz')
+    assert.deepEqual(await titles(), [])
+    await p.fill('#query', 'trial')
+    assert.equal((await titles()).length, 6)
+    await p.locator('#shelf [data-act^="load:"]').first().click()
+    await act('write')
+    await p.fill('#body', 'An edited article body with a brand new term.')
+    await act('library')
+    await p.fill('#query', 'uncommonphrase')
+    assert.deepEqual(await titles(), [])
+    await p.fill('#query', 'brand new term')
+    assert.equal((await titles()).length, 1)
+    assert.deepEqual(errors, [])
+    console.log('Search results, clearing, body changes and cached card clicks passed')
+  } finally {
+    await app.close()
+  }
+})()

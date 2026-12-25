@@ -533,8 +533,6 @@ dialog:has(#compare.insideGrid) #actions {
   width: 94px;
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0/50% 100% no-repeat var(--alt);
-  animation: run 2s ease infinite alternate;
 }
 .translationRow .processing + .ghost {
   margin-left: 0;

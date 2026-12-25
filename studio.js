@@ -419,7 +419,7 @@ async function studioAction(fn, v) {
 // Only explicit user actions can arm automatic art. Never replay from a backup or restart.
 let fastId = ''
 function quickView() {
-  if (!local) return notice('Open the Mac app to use Fast Create.')
+  if (!local) return notice('Open the desktop app to use Fast Create.')
   if (task || photoTask || fastId) return notice('Finish the active image or Fast Create job first.')
   popup(
     'Fast Create',
