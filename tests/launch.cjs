@@ -10,8 +10,13 @@ async function launch(dir = temp()) {
     env: { ...process.env, MAQALE_TEST_DIR: dir },
     timeout: 25000,
   })
-  const p = await app.firstWindow(),
-    errors = []
+  const p = await app.firstWindow()
+  await p.waitForSelector('#finishSetup,html.setupReady')
+  if (await p.locator('#finishSetup').count()) {
+    await p.locator('#finishSetup').click()
+    await p.waitForSelector('html.setupReady')
+  }
+  const errors = []
   p.on('requestfailed', (r) => console.log('Request failed', r.url().slice(0, 80)))
   p.on('pageerror', (e) => {
     console.error(e.message, e.stack?.slice(0, 200))

@@ -37,6 +37,7 @@ function handle(name, fn) {
     }
   })
 }
+require('./setup.cjs').register({ handle, app, dialog, shell, getWindow: () => win })
 handle('read', async (url) => {
   if (typeof url !== 'string' || reading >= 3) throw Error('Wait for the current imports to finish.')
   reading++
@@ -58,6 +59,7 @@ handle('terjiman', async () => (await (await import('./translate.mjs')).terjiman
 handle('translate', async (input) => {
   if (!input || typeof input.id !== 'string' || !/^[a-z0-9-]{1,80}$/i.test(input.id))
     throw Error('Invalid article.')
+  await requireAccount()
   const { translate } = await import('./translate.mjs')
   if (translationJob) throw Error('Wait for the previous translation to finish.')
   const ctl = new AbortController()
@@ -81,16 +83,39 @@ handle('translate', async (input) => {
 handle('stopTranslation', (id) => {
   if (id === translationJob?.id) translationJob?.ctl.abort()
 })
-handle('status', async () => {
+async function accountStatus() {
+  const env = { ...process.env }
+  delete env.OPENAI_API_KEY
+  delete env.CODEX_API_KEY
   try {
-    let { stdout, stderr } = await run('codex', ['login', 'status'], { timeout: 6000 })
+    const { stdout, stderr } = await run('codex', ['login', 'status'], { timeout: 6000, env })
+    const text = stdout + stderr
     return {
-      signedIn: /logged in/i.test(stdout + stderr),
-      account: /chatgpt/i.test(stdout + stderr) ? 'ChatGPT' : 'Other',
+      signedIn: /logged in/i.test(text) && !/not logged/i.test(text) && /chatgpt/i.test(text),
+      account: /chatgpt/i.test(text) ? 'ChatGPT' : 'Other',
     }
   } catch (e) {
     return { missing: e.code === 'ENOENT' }
   }
+}
+async function requireAccount() {
+  const state = await accountStatus()
+  if (!state.signedIn) throw Error('Open Settings → Setup and sign in with ChatGPT.')
+}
+handle('status', accountStatus)
+let fetching = 0
+handle('photo', async (url) => {
+  if (fetching >= 3) throw Error('Photo queue is busy.')
+  fetching++
+  try {
+    return await (await import('./photos.mjs')).fetchPhoto(url, require('electron').nativeImage)
+  } finally {
+    fetching--
+  }
+})
+handle('screen', async (data) => {
+  await requireAccount()
+  return (await import('./photos.mjs')).screen(data)
 })
 handle('artwork', async () => {
   await mkdir(art, { recursive: true })
@@ -100,6 +125,7 @@ handle('artwork', async () => {
 })
 handle('generate', async (prompt) => {
   if (job) throw Error('A generation is already running.')
+  await requireAccount()
   const { generate } = await import('./imagegen.mjs')
   if (job) throw Error('A generation is already running.')
   job = new AbortController()
@@ -227,6 +253,57 @@ function create() {
   })
   win.loadFile(page)
 }
+function installMenu(ug) {
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      {
+        label: 'Maqale',
+        submenu: [
+          { role: 'about' },
+          { type: 'separator' },
+          { label: ug ? 'تەڭشەكلەر…' : 'Settings…', accelerator: 'Cmd+,', click: command('preferences') },
+          { type: 'separator' },
+          { role: 'hide' },
+          { role: 'quit' },
+        ],
+      },
+      {
+        label: ug ? 'ھۆججەت' : 'File',
+        submenu: [
+          { label: ug ? 'يېڭى ماقالە' : 'New Article', accelerator: 'Cmd+N', click: command('paste') },
+          { label: ug ? 'ھۆججەت ئېچىش…' : 'Open Files…', accelerator: 'Cmd+O', click: command('file') },
+          { label: ug ? 'كۇتۇپخانا' : 'Library', accelerator: 'Cmd+L', click: command('library') },
+          { label: ug ? 'چىقىرىش…' : 'Export…', accelerator: 'Cmd+E', click: command('export') },
+          { label: ug ? 'PDF ساقلاش…' : 'Save PDF…', accelerator: 'Cmd+P', click: command('pdf') },
+          { role: 'close' },
+        ],
+      },
+      { role: 'editMenu' },
+      {
+        label: ug ? 'كۆرۈنۈش' : 'View',
+        submenu: [
+          { label: ug ? 'بەتكە ماسلاشتۇرۇش' : 'Fit Pages', accelerator: 'Cmd+0', click: command('fit') },
+          { label: ug ? 'چوڭايتىش' : 'Zoom In', accelerator: 'Cmd+=', click: command('more') },
+          { label: ug ? 'كىچىكلىتىش' : 'Zoom Out', accelerator: 'Cmd+-', click: command('less') },
+          {
+            label: ug ? 'تەڭشەك كۆزنىكى' : 'Toggle Inspector',
+            accelerator: 'Cmd+Option+I',
+            click: command('panel'),
+          },
+          {
+            label: ug ? 'يولباشچى' : 'Toggle Navigator',
+            accelerator: 'Cmd+Option+S',
+            click: command('navigator'),
+          },
+          { type: 'separator' },
+          { role: 'togglefullscreen' },
+        ],
+      },
+      { role: 'windowMenu' },
+    ]),
+  )
+}
+handle('language', (lang) => installMenu(lang === 'ug'))
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', () => {
@@ -239,46 +316,7 @@ else {
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_, __, cb) => cb(false))
     session.defaultSession.on('will-download', (e) => e.preventDefault())
-    Menu.setApplicationMenu(
-      Menu.buildFromTemplate([
-        {
-          label: 'Maqale',
-          submenu: [
-            { role: 'about' },
-            { type: 'separator' },
-            { label: 'Settings…', accelerator: 'Cmd+,', click: command('preferences') },
-            { type: 'separator' },
-            { role: 'hide' },
-            { role: 'quit' },
-          ],
-        },
-        {
-          label: 'File',
-          submenu: [
-            { label: 'New Article', accelerator: 'Cmd+N', click: command('paste') },
-            { label: 'Open Files…', accelerator: 'Cmd+O', click: command('file') },
-            { label: 'Library', accelerator: 'Cmd+L', click: command('library') },
-            { label: 'Export…', accelerator: 'Cmd+E', click: command('export') },
-            { label: 'Save PDF…', accelerator: 'Cmd+P', click: command('pdf') },
-            { role: 'close' },
-          ],
-        },
-        { role: 'editMenu' },
-        {
-          label: 'View',
-          submenu: [
-            { label: 'Fit Pages', accelerator: 'Cmd+0', click: command('fit') },
-            { label: 'Zoom In', accelerator: 'Cmd+=', click: command('more') },
-            { label: 'Zoom Out', accelerator: 'Cmd+-', click: command('less') },
-            { label: 'Toggle Inspector', accelerator: 'Cmd+Option+I', click: command('panel') },
-            { label: 'Toggle Navigator', accelerator: 'Cmd+Option+S', click: command('navigator') },
-            { type: 'separator' },
-            { role: 'togglefullscreen' },
-          ],
-        },
-        { role: 'windowMenu' },
-      ]),
-    )
+    installMenu(false)
     create()
     app.on('activate', () => {
       if (!win) create()

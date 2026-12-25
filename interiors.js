@@ -49,7 +49,16 @@ function decorateStory(c, doc, n, key) {
           ? words + ' سۆز' + (sections ? '   ·   ' + sections + ' بۆلەك' : '')
           : words + ' words' + (sections ? '   ·   ' + sections + ' sections' : '')
       strip.append(tag, meta)
-      c.querySelector('.flow').append(strip)
+      strip.classList.add('reportAside')
+      for (const h of doc.body
+        .split(/\n/)
+        .filter((t) => /^#{1,4}\s/.test(t.trim()))
+        .slice(0, 6)) {
+        const title = el('railTitle')
+        title.textContent = h.trim().replace(/^#+\s+/, '')
+        strip.append(title)
+      }
+      c.append(strip)
     } else c.querySelector('.flow').append(tag)
   } else {
     mast.innerHTML =
@@ -65,7 +74,7 @@ function decorateStory(c, doc, n, key) {
 // Measure Uyghur syllable boundaries only in composed paragraphs. Keep discretionary
 // breaks out of the editable article, exported text and glossary.
 function composeUyghur(flow) {
-  if (!flow?.closest('.ug')) return
+  if (!flow?.closest('.ug') || flow.closest('.in-dawn')) return
   const range = document.createRange()
   for (const p of flow.querySelectorAll('p')) {
     const original = p.textContent

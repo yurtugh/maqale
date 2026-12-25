@@ -42,6 +42,10 @@ const collections = {
 const series = (id) => Object.keys(collections).find((n) => collections[n].includes(id)) || 'Military'
 const defaults = {
   autoTranslate: true,
+  autoUpdates: true,
+  photoPolicy: 1,
+  sectionStyle: 0,
+  sectionPrompt: 'Keep the visual specific to this section. Strong subject separation and quiet edges.',
   size: 100,
   interior: 0,
   palette: 0,
@@ -191,7 +195,11 @@ function preferencesView(section = 'appearance') {
   let panel = ''
   if (section === 'appearance') {
     panel =
-      '<h3>Appearance</h3><p>Choose a theme for the workspace. Printed pages keep their own colors.</p><div class="themeOptions">' +
+      btn('setup', icon('settings') + 'Setup', 'ghost') +
+      btn('checkUpdates', 'Check for updates', 'ghost') +
+      '<div class="langChoice"><b>Interface language</b>' +
+      btn('language', ugUI ? 'English' : 'ئۇيغۇرچە', 'ghost', 'data-no-translate') +
+      '</div><h3>Appearance</h3><p>Choose a theme for the workspace. Printed pages keep their own colors.</p><div class="themeOptions">' +
       Object.entries(themeList)
         .map(([k, [name, bg, surface, accent]]) =>
           btn(
@@ -241,6 +249,20 @@ function preferencesView(section = 'appearance') {
     panel = translationSettings()
   } else if (section === 'generation') {
     panel =
+      '<h3>Section images</h3><div class="prefForm">' +
+      labelSelect('photoPolicy', 'Images on imported links', [
+        [0, 'Off'],
+        [1, 'Review and place'],
+        [2, 'Recreate automatically'],
+      ]) +
+      labelSelect(
+        'sectionStyle',
+        'Visual style',
+        photoStyles.map((s, i) => [i, s]),
+      ) +
+      '</div><label>Image prompt<textarea data-default="sectionPrompt" maxlength="800">' +
+      esc(defaults.sectionPrompt) +
+      '</textarea></label><p>Only public images at least 1,500 px wide. Translated imports send up to six previews and captions to Codex for screening. Original only keeps candidates offline after download. Automatic recreation uses up to three extra ImageGen requests per translated link.</p>' +
       '<h3>ImageGen</h3><div id="accountLine">' +
       icon('square-terminal') +
       'Checking Codex…</div><div class="prefForm">' +
@@ -281,7 +303,7 @@ function preferencesView(section = 'appearance') {
     'Settings',
     '<div class="prefShell"><nav>' +
       nav +
-      '<small>Maqale · 0.1.0</small></nav><div class="prefPage">' +
+      '<small>Maqale · 0.4.0</small></nav><div class="prefPage">' +
       panel +
       '</div></div>',
     btn('close', 'Done', 'white'),

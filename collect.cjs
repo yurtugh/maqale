@@ -17,7 +17,12 @@ fs.mkdirSync('assets', { recursive: true })
 for (const name of ['06.jpg', '07.jpg', 'power.jpg', 'highland.jpg', 'excerpts.json']) {
   if (!fs.existsSync('assets/' + name)) fs.copyFileSync('../prototype-work/' + name, 'assets/' + name)
 }
+const paperArt = vault + 'YURTUGH Website/yurtugh/wallpapers-gen/out/jpg/'
 let img = {
+  contour: uri(brand + 'motif/topo-1.svg', 'image/svg+xml'),
+  brass: uri(brand + 'logo/png/yurtugh-brass.png', 'image/png'),
+  patch: uri(paperArt + 'yurtugh-patch-phone.jpg'),
+  relief: uri(paperArt + 'yurtugh-topo-phone.jpg'),
   power: uri('assets/power.jpg'),
   highland: uri('assets/highland.jpg'),
   mk: uri(brand + 'logo/png/yurtugh-icon-on-dark-1024.png', 'image/png'),

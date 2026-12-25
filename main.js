@@ -138,6 +138,7 @@ async function init() {
       }
     })
   } catch {}
+  await loadFonts()
   ex = samples()
   recoverDrafts()
   for (let x of docs) {
@@ -156,6 +157,7 @@ async function init() {
   artURLs()
   home()
   window.maqale?.ready?.()
+  onFirstLaunch()
 }
 function apply(reset = true, images = false) {
   close()
@@ -172,39 +174,75 @@ function base(type, doc = d) {
   let a = el('paper ' + names[doc.layout] + ' ' + type + ' ' + doc.lang, 'article')
   a.dir = doc.lang === 'ug' ? 'rtl' : 'ltr'
   a.lang = doc.lang === 'ug' ? 'ug' : 'en'
+  setPrintFonts(a, doc)
   return a
 }
 function cover(doc, back = false) {
   if (!back) return coverPage(doc)
-  let c = base('back cabin', doc)
+  const src =
+    assets[doc.backStyle === 'topo' ? 'relief' : doc.backStyle === 'patch' ? 'patch' : ''] || backImage(doc)
+  const style = src ? doc.backStyle || 'bleed' : 'solid'
+  let c = base('back rear rear-' + style, doc)
   colors(c, doc, false)
-  let mark = branded(doc)
-    ? '<img class="logo" alt="YURTUGH" src="' + assets.onDark + '">'
-    : '<div class="diamond"></div>'
+  const quote = doc.backText ?? defaultBackText(doc)
+  const credit = doc.backCredit ?? (doc.sampleArt ? 'AIRBORNE' : '')
+  const topics = teaserText(doc)
+    .slice(0, 4)
+    .map(([h], i) => '<div class="rearTopic"><b>' + num(i + 1) + '</b><span>' + esc(h) + '</span></div>')
+    .join('')
+  const heading = quote.trim() === doc.title.trim() ? '' : doc.title
   c.innerHTML =
-    '<img class="full" alt="" src="' +
-    assets.cabin +
-    '"><div class="fade"></div><div class="coverhead">' +
-    mark +
-    '<span class="rule"></span><span class="mark">Airborne</span></div>' +
-    '<div class="backline">' +
-    esc(
-      doc.body
-        .split('\n')
-        .find((x) => x.startsWith('> '))
-        ?.slice(2) || doc.title,
-    ) +
-    '</div><div class="footline"><div class="diamond"></div><span class="rule"></span></div>'
-  measure.append(c)
-  let t = c.querySelector('.backline'),
-    h = t
-  let size = parseFloat(getComputedStyle(h).fontSize)
-  while ((t.offsetHeight > 463 || h.scrollWidth > t.clientWidth + 1) && size > 26) {
-    size -= 2
-    h.style.fontSize = size + 'px'
+    (style === 'solid'
+      ? ''
+      : '<img class="full" alt="" src="' +
+        src +
+        '" style="object-position:50% ' +
+        (doc.backFocus ?? 50) +
+        '%">') +
+    '<div class="fade"></div><div class="rearCorners"></div><div class="rearCopy"><div class="rearMeta">' +
+    (branded(doc) ? '<img alt="YURTUGH" src="' + assets.onDark + '">' : '') +
+    '<i></i><span dir="auto">' +
+    esc(credit) +
+    '</span></div>' +
+    '<div class="backline" dir="auto">' +
+    esc(quote) +
+    '</div><div class="rearTopics">' +
+    topics +
+    '</div></div>' +
+    '<div class="rearFoot"><strong dir="auto">' +
+    esc(heading) +
+    '</strong><span dir="auto">' +
+    esc(doc.subtitle || '') +
+    '</span></div>'
+  if (['topo', 'patch'].includes(style)) c.classList.add('brandArt')
+  if (style === 'solid' && assets.brass && branded(doc)) {
+    const badge = el('rearEmblem', 'img')
+    badge.src = assets.brass
+    c.append(badge)
   }
-  if (t.offsetHeight > 527 || h.scrollWidth > t.clientWidth + 2)
-    issue.push('Shorten the cover title or subtitle.')
+  if (style === 'solid' && assets.contour) {
+    const fade = c.querySelector('.fade')
+    fade.style.backgroundImage = 'url(' + assets.contour + '), linear-gradient(155deg,var(--tone),var(--ink))'
+    fade.style.backgroundSize = 'cover'
+  }
+  if (quote.length > 150) c.classList.add('longBack')
+  measure.append(c)
+  const copy = c.querySelector('.rearCopy'),
+    text = c.querySelector('.backline'),
+    foot = c.querySelector('.rearFoot')
+  let size = quote.length < 35 ? 53 : quote.length < 94 ? 34 : 26
+  do {
+    text.style.fontSize = size + 'px'
+    size--
+  } while (size >= 18 && copy.offsetHeight > (style === 'solid' ? 680 : 425))
+  if (copy.offsetHeight > 470 && style !== 'solid') c.querySelector('.rearTopics').hidden = true
+  if (style === 'framed') c.style.setProperty('--plate-top', Math.max(176, copy.offsetHeight + 89) + 'px')
+  if (style === 'bleed') c.style.setProperty('--shade-end', copy.offsetHeight + 74 + 'px')
+  let font = 30
+  while (foot.offsetHeight > 116 && font > 14) {
+    foot.style.fontSize = --font + 'px'
+  }
+  if (copy.offsetHeight + foot.offsetHeight > 940) issue.push('Shorten the back cover text.')
   return c
 }
 function flowPages() {
@@ -219,7 +257,8 @@ function flowPages() {
   for (const p of pages)
     for (const link of p.querySelectorAll('.indexRow'))
       link.dataset.folio = locations.get(link.dataset.ref) || ''
-  if (d.include && d.back && (d.id === 'sample' || d.sampleArt)) pages.push(cover(d, true))
+  if (d.back) pages.push(cover(d, true))
+  placeBlocks()
   for (let [i, p] of pages.entries()) {
     let f = p.querySelector('.flow')
     if (f && (f.scrollWidth > f.clientWidth + 2 || f.scrollHeight > f.clientHeight + 2))
@@ -319,7 +358,20 @@ function layoutStory(d, pages, firstOnly = false) {
     .split(/\n+/)
     .map((s) => s.trim())
     .filter(Boolean)
-  unit('h3', d.title, 'lead')
+  if (inner(d) === 2) {
+    const page = flow.parentElement
+    const head = el('dispatchHead', 'h3')
+    head.textContent = d.title
+    flow.append(head)
+    let size = 48
+    while ((head.scrollHeight > 651 || head.scrollWidth > head.clientWidth + 1) && size > 21)
+      head.style.fontSize = --size + 'px'
+    if (head.scrollHeight > 651 || head.scrollWidth > head.clientWidth + 1) {
+      head.remove()
+      page.classList.add('stackedDispatch')
+      unit('h3', d.title, 'lead')
+    }
+  } else unit('h3', d.title, 'lead')
   if (arr[0] && !/^(?:#{1,4}|>|•)\s/.test(arr[0]) && arr[0].length <= 520)
     unit('p', arr.shift(), 'standfirst')
   const divider = el('houseRule')
@@ -358,6 +410,20 @@ function layoutStory(d, pages, firstOnly = false) {
       const point = d.focal ?? (shot?.index === 1 ? 37 : 50)
       pic.firstElementChild.style.objectPosition = '50% ' + point + '%'
     }
+    if (
+      inner(d) === 6 &&
+      n === 1 &&
+      sectionNo === 0 &&
+      !secondary &&
+      !flow.parentElement.classList.contains('heroPage')
+    ) {
+      const page = flow.parentElement
+      page.classList.add('heroPage')
+      page.append(pic)
+      if (fits() && (!pic.lastElementChild.matches('figcaption') || pic.lastElementChild.offsetHeight <= 47))
+        return
+      page.classList.remove('heroPage')
+    }
     flow.append(pic)
     if (!fits()) {
       const image = pic.firstElementChild
@@ -372,7 +438,8 @@ function layoutStory(d, pages, firstOnly = false) {
     }
   }
   const samplePhoto = d.photo && (d.id === 'sample' || d.sampleArt)
-  if (d.innerArt != null && d.artOptions?.[d.innerArt]) plate(d.artOptions[d.innerArt].pic, '')
+  if (currentPhoto(d, 0)) plate(currentPhoto(d, 0), '')
+  else if (d.innerArt != null && d.artOptions?.[d.innerArt]) plate(d.artOptions[d.innerArt].pic, '')
   else if (d.usePhoto && assets[d.art]) plate(assets[d.art], '')
   else if (samplePhoto) plate(assets.cabin, d.caption)
   for (let [j, s] of arr.entries()) {
@@ -397,6 +464,7 @@ function layoutStory(d, pages, firstOnly = false) {
       test.remove()
       if (!ok && flow.childElementCount) add()
       unit('h3', heading)
+      if (currentPhoto(d, sectionNo)) plate(currentPhoto(d, sectionNo), '')
     } else if (s.startsWith('> ')) unit('blockquote', s.slice(2), s.length > 300 ? 'longQuote' : '')
     else unit('p', s)
   }
@@ -520,6 +588,7 @@ function draw(reset = false) {
   actual = zoom || Math.min((w - 8 * (items.length - 1)) / (794 * items.length), h / 1123)
   actual = Math.max(0.05, actual)
   $('#spread').replaceChildren(...items.map((a) => frame(a, actual)))
+  editorTools()
   $('#scale').textContent = Math.round(100 * actual) + '%'
   $('#mode').innerHTML = ['Page', 'Spread']
     .map((a, i) =>
@@ -656,6 +725,13 @@ function extract(html, url = '') {
     lines.join('\n\n') || (!root.querySelector('p,h1,h2,li,blockquote') ? root.textContent.trim() : '')
   if (body.length < 35) throw Error('Too little readable text. Paste the article or try a saved page.')
   return {
+    imageCandidates: candidates(
+      doc.querySelector('article') || root,
+      url,
+      doc,
+      title,
+      lines.filter((line) => line.startsWith('## ')).map((line) => line.slice(3)),
+    ),
     title: title.slice(0, 220),
     sourceLanguage: (doc.documentElement.lang || parsed?.lang || '')
       .toLowerCase()
@@ -778,6 +854,7 @@ function output(raw = false) {
     esc(d.title) +
     '</title><style>' +
     $('#paper').textContent +
+    articleFontCSS(d) +
     'body{margin:0;background:#26262c}@media screen{.paper{margin:20px auto;box-shadow:0 4px 15px #0005}}@media print{body{background:white}}</style><body>' +
     s +
     '<script>function fit(){document.querySelectorAll(".paper").forEach(p=>p.style.zoom=matchMedia("print").matches?"":Math.min(1,(innerWidth-12)/794))}addEventListener("resize",fit);addEventListener("beforeprint",()=>document.querySelectorAll(".paper").forEach(p=>p.style.zoom=""));addEventListener("afterprint",fit);fit()<\/script></body></html>'
@@ -870,7 +947,11 @@ function exportMenu() {
 function move(i) {
   page = Math.max(0, Math.min(pages.length - 1, i))
   close()
-  const tab = pages[page]?.classList.contains('story') ? 'inside' : 'cover'
+  const tab = pages[page]?.classList.contains('story')
+    ? 'inside'
+    : pages[page]?.classList.contains('back')
+      ? 'back'
+      : 'cover'
   if (tab !== designTab) {
     designTab = tab
     sidebar()
@@ -881,6 +962,55 @@ function move(i) {
 function act(action, button) {
   let [fn, val] = action.split(':')
   switch (fn) {
+    case 'credits':
+      download(
+        '.txt',
+        d.photos
+          .map((a) => [sectionNames(d)[a.section], a.url, a.caption, a.mode].filter(Boolean).join('\n'))
+          .join('\n\n'),
+        'text/plain;charset=utf-8',
+        'Image credits',
+      )
+      break
+    case 'photoSlot':
+      photoEditor(+val)
+      break
+    case 'photos':
+      photoEditor()
+      break
+    case 'setup':
+      setupDialog()
+      break
+    case 'fonts':
+      fontDialog()
+      break
+    case 'checkUpdates':
+      checkUpdates(true)
+      break
+    case 'getRelease':
+      window.maqale.releases()
+      break
+    case 'backSettings':
+      backSettings()
+      break
+    case 'hideBack':
+      d.back = false
+      designTab = 'inside'
+      page = d.include ? 1 : 0
+      apply(false)
+      break
+    case 'language':
+      switchLanguage()
+      break
+    case 'editLayout':
+      toggleEditor()
+      break
+    case 'undoMove':
+    case 'redoMove':
+    case 'resetBlock':
+    case 'resetPage':
+      layoutAction(fn)
+      break
     case 'close':
       close()
       break
@@ -1024,6 +1154,7 @@ document.addEventListener('keydown', (e) => {
   if (dialog.open) return
   if (document.body.classList.contains('home') || document.body.classList.contains('writing')) return
   if (e.target.matches('input,textarea,select')) return
+  if (handleLayoutKey(e)) return
   if (e.key === 'ArrowLeft') act(d.lang === 'ug' ? 'next' : 'prev')
   if (e.key === 'ArrowRight') act(d.lang === 'ug' ? 'prev' : 'next')
   if (e.key === 'Escape' && document.body.classList.contains('focus')) act('focus')
@@ -1296,7 +1427,7 @@ function persist(x = d, keepTime = false, protect = false) {
   let ticket
   try {
     if (protect || localStorage.getItem(key)) {
-      const { pic, artOptions, ...fields } = x
+      const { pic, backPic, photos, artOptions, ...fields } = x
       ticket = JSON.stringify({ id: x.id, fields, version: crypto.randomUUID() })
       localStorage.setItem(key, ticket)
     }
@@ -1376,6 +1507,7 @@ function rail() {
     '</div></div>'
 }
 function home(where = 'library') {
+  leaveEditor()
   flush()
   close()
   document.body.className = 'home'
@@ -1701,6 +1833,7 @@ function storage() {
   preferencesView('library')
 }
 function launch(x, write = false) {
+  leaveEditor()
   designTab = 'cover'
   if (!x || x.translating || x.reading) return
   openAfter = ''
@@ -1752,6 +1885,7 @@ function designView() {
   window.scrollTo(0, 0)
 }
 function writeView() {
+  leaveEditor()
   document.body.className = 'writing'
   workHead(true)
   let sampleDoc = d.sampleArt || d.id === 'sample'
@@ -1891,6 +2025,16 @@ async function pump() {
         if (url.protocol !== 'https:' || url.username || url.password) throw Error('Use a public HTTPS link.')
         let item = extract(await getPage(url), x.source)
         if (item.body.length > 150000) throw Error('Text exceeds 150,000 characters.')
+        const sources = item.imageCandidates || []
+        delete item.imageCandidates
+        if (sources.length && defaults.photoPolicy && fastId !== x.id) {
+          try {
+            x.photos = await sourcePhotos(item, sources, x.translateOnImport)
+            if (x.translateOnImport && defaults.photoPolicy === 2 && x.photos.length) autoQueue.add(x.id)
+          } catch {
+            notice('Photo review unavailable. Text was kept.')
+          }
+        }
         Object.assign(x, item, {
           original: item.body,
           lang: rtl(item.title + item.body.slice(0, 150)) ? 'ug' : 'en',

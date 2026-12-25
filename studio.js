@@ -181,6 +181,7 @@ function updateInstructions(store) {
   return { now, list }
 }
 async function runBatch(quickDoc = null) {
+  if (photoTask) return fail('ImageGen is busy.')
   if (task || !local) return
   if (!quickDoc && fastId) return fail('Fast Create has an image job pending.')
   if (!quickDoc && !$('#scene').value.trim()) return fail('Add a subject before generating.')
@@ -419,7 +420,7 @@ async function studioAction(fn, v) {
 let fastId = ''
 function quickView() {
   if (!local) return notice('Open the Mac app to use Fast Create.')
-  if (task || fastId) return notice('Finish the active image or Fast Create job first.')
+  if (task || photoTask || fastId) return notice('Finish the active image or Fast Create job first.')
   popup(
     'Fast Create',
     '<div class="quick"><label>Public article link<input type="url" id="fastURL" placeholder="https://…" value="' +
@@ -445,7 +446,7 @@ function startQuick() {
     return fail('Enter a valid link.')
   }
   if (url.protocol !== 'https:' || url.username || url.password) return fail('Use a public HTTPS link.')
-  if (task || fastId) return fail('Another image job is active.')
+  if (task || photoTask || fastId) return fail('Another image job is active.')
   close()
   $('#links').value = url.href
   enqueue(true)

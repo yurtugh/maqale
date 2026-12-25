@@ -23,6 +23,8 @@ const axis = [
       BL: 'Lower left',
       PE: 'Photo essay',
       PL: 'Color plate',
+      NF: 'Framed',
+      NR: 'Split column',
     },
   ],
   ['Fade', { TB: 'Two edges', DG: 'Diagonal', SD: 'Side', BT: 'Deep bottom' }],
@@ -53,6 +55,8 @@ const setNames = [
   'Frontier',
   'Photo essay',
   'Color plate',
+  'Framed',
+  'Split column',
 ]
 const combos = [
   ...MASTER,
@@ -63,6 +67,8 @@ const combos = [
   ['R', 'BR', 'DG', 'SH', 'VL', 'H'],
   ['R', 'PE', 'BT', 'DI', 'SB', 'G'],
   ['R', 'PL', 'BT', 'DI', 'SB', 'G'],
+  ['B', 'NF', 'BT', 'BR', 'R3', 'G'],
+  ['R', 'NR', 'SD', 'DI', 'SB', 'G'],
 ]
 function tuple(x) {
   return (
@@ -99,7 +105,7 @@ function colors(el, x, isInside) {
   )
 }
 function extras(obj) {
-  let result = {}
+  let result = { fonts: validFonts(obj.fonts) }
   for (let key of ['coverColor', 'paperColor', 'interior']) {
     let val = obj[key]
     if (Number.isInteger(val) && val >= 0 && val < (key === 'interior' ? insideKeys : schemes).length)
@@ -111,7 +117,7 @@ function extras(obj) {
   if ([0, 1, 2].includes(obj.innerArt)) result.innerArt = obj.innerArt
   if (tuple(obj.spec)) result.spec = obj.spec
   if (Array.isArray(obj.changes)) result.changes = obj.changes.filter(tuple).slice(-24)
-  return { ...result, ...readArt(obj) }
+  return { ...result, photos: restorePhotos(obj), ...readArt(obj), ...readEdition(obj) }
 }
 const dropWords = (s, len) => (s.length <= len ? s : s.slice(0, len).replace(/\s+\S*$/, '') + '…')
 function teaserText(x) {
@@ -382,7 +388,7 @@ function thumbnails(root, full = false) {
   let inside = designTab === 'inside',
     choice = inside ? inner(d) : combos.findIndex((v) => v.join() === specFor(d).join())
   let options = (inside ? insideNames : setNames).map((label, i) => ({ label, i }))
-  if (inside) options = [options[0], ...options.slice(6), ...options.slice(1, 6)]
+  if (inside) options = [0, 6, 2, 8, 1, 4, 3, 7, 5].map((i) => options[i])
   if (!inside && full) options = [...options.slice(-2), ...options.slice(0, -2)]
   if (!inside && !full) {
     let list = choice < 0 ? [-1, 0, 2] : [choice, (choice + 1) % combos.length, (choice + 2) % combos.length]
@@ -417,8 +423,19 @@ function gallery() {
 function designPanel() {
   let inside = designTab === 'inside'
   $('#designNav').innerHTML =
-    btn('part:cover', icon('image') + 'Cover', '', pressed(!inside)) +
-    btn('part:inside', icon('book-open-text') + 'Inside', '', pressed(inside))
+    btn('part:cover', icon('image') + 'Cover', '', pressed(designTab === 'cover')) +
+    btn('part:inside', 'Inside', '', pressed(inside)) +
+    btn('part:back', 'Back', '', pressed(designTab === 'back'))
+  const rear = designTab === 'back'
+  $('#rearPanel').hidden = !rear
+  for (const node of $$('.stylePanel,#colorPanel')) node.hidden = rear
+  if (rear) {
+    $('#insideControls').hidden = $('#artPanel').hidden = true
+    $('#rearPanel').innerHTML =
+      '<h2>Back cover</h2>' +
+      btn('backSettings', d.back ? 'Back cover settings' : 'Add back cover', 'primary wide')
+    return
+  }
   $('#stylesTitle').textContent = inside ? 'Page layout' : 'Cover layout'
   $('#artPanel').hidden = inside
   $('#coverControls').hidden = inside
@@ -428,6 +445,12 @@ function designPanel() {
   palette($('#colorPanel'))
   if (inside) {
     $('#insideControls').innerHTML =
+      action(
+        'photos',
+        'Section images' + (d.photos?.length ? ' · ' + d.photos.length : ''),
+        'image',
+        'wide photoButton',
+      ) +
       '<h2>Opening photo</h2><div class="switch">' +
       [
         ['hide', 'None'],
@@ -520,6 +543,11 @@ function customize() {
   )
 }
 function choosePart(part) {
+  if (part === 'back') {
+    if (!d.back) return backSettings()
+    move(pages.length - 1)
+    return
+  }
   designTab = part
   page = part === 'inside' && d.include ? 1 : 0
   if (!d.include && part === 'cover')
@@ -590,6 +618,7 @@ function designAction(fn, v) {
       apply(false)
       break
     case 'opener':
+      for (const a of d.photos || []) if (a.section === 0) a.mode = 'off'
       delete d.focal
       if (v === 'cover' && !assets[d.art]) return notice('Select a cover picture first.')
       delete d.innerArt

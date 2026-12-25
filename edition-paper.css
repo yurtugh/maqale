@@ -1,0 +1,565 @@
+.paper.rear {
+  background: var(--ink);
+  color: var(--stock);
+  --brass: var(--shine);
+  --bound: 58px;
+}
+.rear .rearCorners {
+  position: absolute;
+  inset: 29px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top/54px 2px,
+    linear-gradient(var(--gold), var(--gold)) left top/2px 54px,
+    linear-gradient(var(--gold), var(--gold)) right top/54px 2px,
+    linear-gradient(var(--gold), var(--gold)) right top/2px 54px,
+    linear-gradient(var(--gold), var(--gold)) left bottom/54px 2px,
+    linear-gradient(var(--gold), var(--gold)) left bottom/2px 54px,
+    linear-gradient(var(--gold), var(--gold)) right bottom/54px 2px,
+    linear-gradient(var(--gold), var(--gold)) right bottom/2px 54px;
+  background-repeat: no-repeat;
+}
+.paper.rear .full {
+  object-fit: cover;
+}
+.paper.rear .fade {
+  background:
+    linear-gradient(
+      180deg,
+      var(--ink),
+      color-mix(in srgb, var(--ink) 89%, transparent) var(--shade-end, 400px),
+      transparent calc(var(--shade-end, 400px) + 160px)
+    ),
+    linear-gradient(transparent 68%, #0b0d08ed);
+}
+.rearCopy,
+.rearFoot {
+  position: absolute;
+  left: var(--bound);
+  right: var(--bound);
+}
+.rearCopy {
+  top: 51px;
+}
+.rearMeta,
+.rearFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 21px;
+}
+.rearMeta {
+  direction: ltr;
+  font: bold 14px/1.4 Georgia;
+  color: var(--brass);
+  letter-spacing: 2px;
+}
+.rearMeta img {
+  width: 121px;
+}
+.rearMeta i {
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: var(--gold);
+  position: relative;
+}
+.rearMeta i:after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.rearMeta span {
+  max-width: 60%;
+  overflow-wrap: anywhere;
+}
+.paper.rear .backline {
+  position: static;
+  font-family: Display, Georgia, serif;
+  font-weight: 400;
+  line-height: 1.48;
+  margin: 20px 0 24px;
+  border-inline-start: 5px solid var(--gold);
+  padding-inline-start: 21px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.paper.rear.en .backline {
+  font-family: Georgia, serif;
+}
+.paper.rear .backline:before,
+.rear .backline:empty {
+  display: none;
+}
+.rearTopics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 26px;
+}
+.rearTopic {
+  display: flex;
+  gap: 13px;
+  border-top: 1px solid var(--gold);
+  align-items: baseline;
+  min-width: 0;
+  font:
+    17px/1.75 KitabTom,
+    Georgia,
+    serif;
+}
+.rearTopic span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rearTopic b {
+  font: bold 14px Georgia;
+  color: var(--brass);
+}
+.rearFoot {
+  bottom: 53px;
+  font:
+    30px/1.35 Display,
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.rearFoot strong {
+  font-weight: 400;
+  min-width: 0;
+}
+.rearFoot span {
+  font:
+    bold 0.5em/1.45 Georgia,
+    KitabTom,
+    serif;
+  max-width: 40%;
+  color: var(--brass);
+  letter-spacing: 1.6px;
+}
+.paper.rear-framed {
+  background: var(--ink);
+}
+.paper.rear-framed .full {
+  inset: var(--plate-top) 57px 56px;
+  width: 680px;
+  height: calc(1067px - var(--plate-top));
+}
+.paper.rear-framed .fade {
+  inset: auto 57px 56px;
+  height: 250px;
+  background: linear-gradient(transparent, #070906f5);
+}
+.rear-framed .rearFoot {
+  inset-inline: 84px;
+  bottom: 83px;
+}
+.rear-solid .rearCopy {
+  top: 44%;
+  transform: translateY(-50%);
+}
+.paper.rear-solid .fade {
+  background:
+    repeating-radial-gradient(ellipse at 0 110%, transparent 0 27px, #ffffff0b 28px 29px),
+    linear-gradient(155deg, var(--tone), var(--ink));
+}
+/* Gazette: keep paragraphs in two measured columns, with a single display head. */
+.paper.house.in-dawn .flow {
+  column-count: 2;
+  column-fill: balance;
+  column-gap: 34px;
+  column-rule: 1px solid var(--line);
+  --body-size: 0.62;
+  --rhythm: 1.87;
+  --gap: 11px;
+}
+.paper.house.in-dawn .flow > :is(.lead, .houseRule, .sectionTag, .inside, .standfirst) {
+  column-span: all;
+}
+.paper.house.in-dawn .flow .sectionTag {
+  background: none;
+  font-weight: bold;
+  text-align: center;
+}
+.paper.house.in-dawn.opener .running {
+  height: 94px;
+  inset: 29px 65px auto 65px;
+  background: none;
+  border-top: 3px double var(--tone);
+  border-bottom: 4px double var(--tone);
+  padding: 0;
+  color: var(--ink);
+}
+.paper.house.in-dawn .imprint span {
+  color: var(--ink);
+}
+.paper.house.in-dawn .flow h3:not(.lead) {
+  font-size: 21px;
+}
+.paper.house.in-dawn .flow .inside img {
+  height: 208px;
+}
+.paper.house.in-dawn:before {
+  opacity: 0.18;
+}
+.paper.in-dawn .running .imprint img:first-child {
+  height: 60px;
+}
+.paper.house.in-dawn .flow blockquote {
+  font-size: 19px;
+}
+.paper.house.in-dawn .flow blockquote.longQuote {
+  break-inside: auto;
+}
+/* Dispatch: the right rail is a title panel, leaving the reading column uninterrupted. */
+.paper.house.in-ink.opener:not(.stackedDispatch) {
+  background: linear-gradient(to left, var(--tone) 0 36%, var(--gold) 36% 36.6%, var(--stock) 36.6%);
+}
+.paper.house.in-ink.opener:not(.stackedDispatch) .flow {
+  left: 46px;
+  right: 335px;
+  top: 62px;
+  --body-size: 0.65;
+  --rhythm: 1.85;
+  --photo: 312px;
+}
+.paper.house.in-ink.opener:not(.stackedDispatch) .running {
+  inset: 55px 26px auto auto;
+  width: 233px;
+  padding: 0;
+  flex-direction: column-reverse;
+  border: none;
+  gap: 20px;
+  justify-content: flex-end;
+  height: auto;
+}
+.paper.house.in-ink.opener:not(.stackedDispatch) .running span[lang] {
+  font-size: 29px;
+  max-width: none;
+}
+.paper.house.in-ink.opener:not(.stackedDispatch) .imprint img:first-child {
+  height: 61px;
+}
+.paper.house.in-ink.opener:not(.stackedDispatch) .folio {
+  left: 46px;
+  right: 335px;
+}
+.paper.house.in-ink .flow .dispatchHead {
+  position: absolute;
+  top: 225px;
+  right: -309px;
+  width: 226px;
+  margin: 0;
+  padding: 22px 0 0;
+  color: var(--stock);
+  font:
+    48px/1.29 Display,
+    Georgia,
+    serif;
+  border: 0;
+  border-top: 2px solid var(--gold);
+  background: none;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.dispatchHead:after {
+  display: block;
+  content: var(--deck, none);
+  margin-top: 25px;
+  font:
+    italic 19px/1.5 Georgia,
+    KitabTom,
+    serif;
+  color: var(--shine);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.rtl-deck .dispatchHead:after {
+  direction: rtl;
+  font-style: normal;
+}
+.paper.house.in-ink .flow h3.dispatchHead:not(.lead) {
+  margin-top: 0;
+  padding-inline: 0;
+}
+.paper.house.in-ink .flow .inside img {
+  border: 0;
+}
+/* Photograph-led opening with a measured fallback for unusually long text. */
+.paper.house.in-photo.heroPage .running {
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 136px;
+  padding: 0 55px 18px;
+  background: linear-gradient(#101709dc, transparent);
+  border: none;
+}
+.paper.house.in-photo.heroPage > .inside {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+}
+.paper.house.in-photo.heroPage > .inside img {
+  height: 539px;
+  border: 0;
+  border-bottom: 6px solid var(--gold);
+  box-shadow: none;
+}
+.paper.house.in-photo.heroPage > .inside figcaption {
+  margin: 10px 66px;
+  font-size: 15px;
+}
+.paper.house.in-photo.heroPage .flow {
+  top: 607px;
+  --title-size: 47pt;
+  --body-size: 0.7;
+}
+.paper.house.in-photo.heroPage:before,
+.paper.house.in-folio:before {
+  opacity: 0.1;
+}
+.paper.house.in-photo.heroPage .sectionTag {
+  display: none;
+}
+/* Field report with genuine section names. */
+.paper.house.in-report.opener {
+  background: linear-gradient(to right, var(--tone) 0 29%, var(--stock) 29%);
+}
+.paper.house.in-report.opener .running {
+  height: 98px;
+  inset: 0 0 auto;
+  padding: 0 39px;
+  background: linear-gradient(to right, transparent 29%, var(--ink) 29%);
+  border: 0;
+}
+.paper.house.in-report.opener .imprint {
+  transform: scale(0.82);
+  transform-origin: left;
+}
+.paper.house.in-report.opener .flow {
+  left: 272px;
+  right: 49px;
+  top: 135px;
+  --title-size: 36pt;
+  --photo: 256px;
+}
+.paper.house.in-report.opener .folio {
+  left: 272px;
+  right: 49px;
+}
+.paper.house.in-report .reportAside {
+  position: absolute;
+  top: 159px;
+  left: 26px;
+  width: 179px;
+  display: block;
+  border: none;
+  color: var(--stock);
+  text-align: start;
+  counter-reset: rail;
+}
+.reportAside .sectionTag {
+  padding-inline: 9px;
+  font-size: 17px;
+}
+.paper.house.in-report .reportAside .reportMeta {
+  display: block;
+  margin: 20px 0 37px;
+  color: var(--shine);
+  font-size: 16px;
+}
+.railTitle {
+  border-top: 1px solid var(--gold);
+  padding: 12px 0 0;
+  margin-bottom: 21px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font:
+    19px/1.53 KitabTom,
+    Georgia,
+    serif;
+  counter-increment: rail;
+  overflow-wrap: anywhere;
+}
+.railTitle:before {
+  content: counter(rail, decimal-leading-zero);
+  font: 600 15px Georgia;
+  margin-inline-end: 8px;
+  color: var(--shine);
+}
+/* Feature: reverse the lead into a full-width dark opening. */
+.paper.house.in-panorama.opener {
+  background: linear-gradient(var(--ink) 0 34%, var(--stock) 34%);
+}
+.paper.house.in-panorama.opener .running {
+  background: none;
+  border: 0;
+}
+.paper.house.in-panorama.opener .flow {
+  inset-inline: 45px;
+  top: 136px;
+  padding: 0 30px 28px;
+  background: linear-gradient(var(--ink) 0 255px, var(--stock) 255px);
+}
+.paper.house.in-panorama.opener .flow .lead {
+  color: var(--stock);
+  background: var(--ink);
+  padding-bottom: 27px;
+  margin: 0;
+}
+.paper.house.in-panorama.opener .lead:after {
+  color: var(--shine);
+}
+.paper.house.in-panorama.opener .flow > :not(.sectionTag, .lead) {
+  background: var(--stock);
+}
+.paper.house.in-panorama.opener .flow p.standfirst {
+  padding-block: 20px;
+  margin: 0;
+  padding-inline-end: 20px;
+}
+/* Distinct cover crops with the same type and badge system. */
+.paper.edition.t-NF {
+  background: var(--ink);
+}
+.paper.edition.t-NF .full,
+.paper.edition.t-NF .abstract {
+  inset: 147px 48px auto;
+  width: 698px;
+  height: 582px;
+  border: 3px solid var(--gold);
+  object-fit: cover;
+}
+.paper.edition.t-NF .orn,
+.paper.edition.t-NF .mist,
+.paper.edition.t-NF .baseveil {
+  display: none;
+}
+.paper.edition.t-NF .artfade {
+  background: linear-gradient(transparent 42%, var(--ink) 68%);
+}
+.paper.edition.t-NR:not(.art-safe) .full {
+  width: 68%;
+  object-fit: cover;
+}
+.paper.edition.t-NR .artfade {
+  background: linear-gradient(90deg, transparent 23%, var(--tone) 68%);
+}
+.paper.edition.t-NR:not(.art-safe) .titlebox {
+  left: 38%;
+  border-inline-start: 4px solid var(--gold);
+  padding-inline-start: 22px;
+}
+.paper.edition.t-NR.art-safe .artfade {
+  background: linear-gradient(270deg, transparent 35%, var(--tone) 79%);
+}
+.paper.brandArt {
+  background: #0b0d09;
+}
+.paper.brandArt .fade {
+  background: linear-gradient(180deg, #0a0d09f5, transparent 30%, transparent 70%, #090c08ee);
+}
+.paper.brandArt .rearCorners {
+  display: none;
+}
+.paper.brandArt .rearMeta {
+  margin-bottom: 5px;
+}
+.paper.brandArt .rearCopy {
+  top: auto;
+  bottom: 58px;
+  display: flex;
+  flex-direction: column;
+}
+.paper.brandArt .rearMeta {
+  order: 3;
+  margin-top: 14px;
+}
+.paper.brandArt .backline {
+  font-size: 25px !important;
+  line-height: 1.55;
+  margin: 0;
+}
+.paper.brandArt .rearTopics {
+  display: none;
+}
+.paper.brandArt .rearFoot {
+  top: 62px;
+  bottom: auto;
+}
+.paper.rear-topo .rearFoot strong {
+  font-size: 1.35em;
+}
+.paper.rear-topo .full {
+  object-position: 50% 52% !important;
+}
+.paper.rear-patch .full {
+  object-position: 50% 50% !important;
+}
+.paper.rear-solid .rearEmblem {
+  position: absolute;
+  left: 50%;
+  top: 80px;
+  transform: translateX(-50%);
+  width: 210px;
+  filter: drop-shadow(0 12px 14px #090b08a8);
+}
+.paper.rear-solid .rearCopy {
+  top: 57%;
+}
+.paper.rear-solid .rearMeta img {
+  display: none;
+}
+.paper.rear-solid .rearMeta span:empty {
+  display: none;
+}
+.paper.rear-solid .rearMeta i {
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.paper.rear-solid .rearMeta i:after {
+  right: 50%;
+}
+.paper.rear-solid .backline {
+  font-size: 34px;
+  text-align: center;
+  border: 0;
+}
+.paper.rear-solid .rearCopy {
+  transform: translateY(-50%);
+}
+.paper.rear-solid.longBack .rearEmblem {
+  width: 112px;
+  top: 46px;
+}
+.paper.rear-solid.longBack .rearCopy {
+  top: 50%;
+}
+.rear.brandArt.longBack .rearCopy {
+  background: linear-gradient(transparent, #090c08e3 12%);
+  padding-top: 32px;
+}
+.paper.rear.brandArt.longBack .backline {
+  font-size: 19px !important;
+}
+.rear [hidden] {
+  display: none !important;
+}
+.paper.font-cover:is(.edition, .rear) :is(.headline, .splitname, .backline) {
+  font-family: var(--custom-cover) !important;
+}
+.paper.story.font-title .flow h3:is(.lead, .dispatchHead) {
+  font-family: var(--custom-title) !important;
+}
+.paper.story.font-section .flow h3:not(.lead, .dispatchHead) {
+  font-family: var(--custom-section) !important;
+}
+.paper.story.font-body .flow p {
+  font-family: var(--custom-body) !important;
+}
