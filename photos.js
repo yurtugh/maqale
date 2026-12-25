@@ -56,6 +56,14 @@ function candidates(root, url, doc, title, retained) {
       .sort((a, b) => (parseFloat(b[1]) || 0) - (parseFloat(a[1]) || 0))
     consider(node, set[0]?.[0] || node.dataset.src || node.dataset.original || node.getAttribute('src'))
   }
+  if (!found.some((x) => x.section === 0)) {
+    const hero = doc.querySelector('link[rel=preload][as=image]')
+    if (hero) {
+      section = 0
+      heading = ''
+      consider(hero, hero.getAttribute('href'))
+    }
+  }
   if (!found.length) {
     const og = doc.querySelector('meta[property="og:image"]')
     if (og) {
@@ -114,7 +122,11 @@ async function sourcePhotos(doc, items, withCodex) {
   for (const verdict of ranked) {
     const a = good[verdict.id]
     if (a.section >= sectionNames(doc).length) continue
-    if (picks.some((p) => p.section === a.section) || picks.length === 3) continue
+    if (
+      picks.some((p) => p.section === a.section) ||
+      picks.length >= Math.min(6, Math.max(1, Math.ceil(doc.body.length / 4200)))
+    )
+      continue
     picks.push({
       section: a.section,
       url: a.url,
@@ -131,20 +143,14 @@ async function sourcePhotos(doc, items, withCodex) {
 }
 const photoStyles = ['Documentary', 'Isometric map', 'Sculpted emblem', 'Editorial illustration']
 function sectionNames(doc) {
-  return [
-    doc.title,
-    ...doc.body
-      .split(/\n/)
-      .filter((t) => /^#{1,4}\s/.test(t.trim()))
-      .map((t) => t.trim().replace(/^#+\s+/, '')),
-  ]
+  return pictureAnchors(doc).map((p) => p.name)
 }
 function currentPhoto(doc, i) {
   const p = doc.photos?.find((a) => a.section === i && a.mode !== 'off')
   return p && p[p.mode]
 }
 function photoPrompt(doc, a) {
-  const rows = doc.body.split(/^#{1,4}\s+/m)
+  const rows = pictureAnchors(doc).map((p) => p.context)
   const idea = [doc.title, sectionNames(doc)[a.section], (rows[a.section] || '').slice(0, 560)].join(' — ')
   const style = [
     'Documentary photograph, natural side lighting, realistic materials. Restrained olive and warm sand color grade.',
@@ -190,21 +196,6 @@ async function recreate(doc, a) {
 }
 const autoQueue = new Set()
 let automaticJobs = Promise.resolve()
-function autoPhotos(doc) {
-  automaticJobs = automaticJobs.then(() => runAutomatic(doc)).catch((e) => notice(e.message))
-}
-async function runAutomatic(doc) {
-  for (const a of doc.photos || []) {
-    while (photoTask || task) await new Promise((resolve) => setTimeout(resolve, 500))
-    if (!get(doc.id) || doc.archived || !a.reviewed || a.mode !== 'original') continue
-    try {
-      await recreate(doc, a)
-    } catch (e) {
-      notice(e.message)
-      break
-    }
-  }
-}
 function photoEditor(index = 0) {
   const doc = d
   doc.photos ||= []

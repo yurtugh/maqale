@@ -1,0 +1,259 @@
+.paper.edition {
+  --ground: var(--ink);
+}
+/* Keep the source frame intact. An enlarged, defocused duplicate is only a bleed
+   beyond the actual photo when the source aspect ratio differs from A4. */
+.paper.edition .bleedArt {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  z-index: -5;
+  filter: blur(25px) brightness(0.68);
+  pointer-events: none;
+}
+.paper.edition .full,
+.paper.edition.t-NR:not(.art-safe) .full,
+.paper.edition:is(.t-PE, .t-PL) .full {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.paper.edition.t-NF .full {
+  inset: 141px 48px auto;
+  width: 698px;
+  height: 582px;
+  object-fit: contain;
+}
+.paper.edition.t-NF .bleedArt {
+  display: none;
+}
+.paper.edition.t-NR .mist {
+  background: linear-gradient(#080d09d9, transparent 25%, transparent 52%, #0a100bda 89%);
+}
+.paper.edition.t-NR .artfade {
+  background: linear-gradient(22deg, #070c08f2 0%, #0b100958 43%, transparent 64%);
+}
+.paper.edition.t-NR .titlebox,
+.paper.edition.t-NR:not(.art-safe) .titlebox {
+  left: 14mm;
+  right: 14mm;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  bottom: var(--bottom);
+}
+.paper.edition.t-NR .titlebox:after {
+  content: '';
+  display: block;
+  width: 42mm;
+  height: 3px;
+  background: var(--gold);
+  margin-top: 15px;
+}
+.paper.edition.t-NR .teasers {
+  inset-inline: 14mm;
+  max-width: none;
+  bottom: 53px;
+}
+.paper.edition.t-NR .teaser {
+  max-width: none;
+}
+.paper.edition.t-NR .mast .mastname {
+  font-size: 52px;
+}
+.paper.edition.t-NR .teasers .teaser {
+  padding: 9px 0 0;
+}
+.paper.edition .headline {
+  line-height: var(--master-leading, 1.18);
+}
+.paper.edition .secondary {
+  font:
+    normal var(--secondary-size, 26px)/1.43 Yazma,
+    KitabTom,
+    serif;
+  letter-spacing: 0;
+  color: var(--shine);
+  -webkit-text-fill-color: var(--shine);
+}
+.paper.edition .headline[dir='ltr'],
+.paper.edition .splitname[dir='ltr'] {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+  unicode-bidi: isolate;
+}
+.paper.edition .secondary[dir='ltr'] {
+  font-family: Georgia, serif;
+  line-height: 1.26;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-wrap: pretty;
+  max-width: 96%;
+}
+.paper.edition.t-NR .secondary {
+  max-width: 88%;
+}
+.paper.edition .labelcut {
+  font-size: var(--master-kicker, 11pt);
+}
+.paper.edition.en .labelcut {
+  letter-spacing: 0.13em;
+  font-family: Georgia, serif;
+}
+.paper.edition .enline[dir='ltr'] {
+  font:
+    700 var(--master-latin, 9.5pt)/1.5 Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.paper.edition .teaser {
+  unicode-bidi: plaintext;
+}
+.paper.edition.en .teaser {
+  font:
+    700 16px/1.26 Georgia,
+    serif;
+}
+.paper.edition.en .teaser:before {
+  margin-bottom: 8px;
+}
+.paper.edition.en .mastname {
+  font-family: Display, serif;
+}
+.paper.story.house.en {
+  --bodyface: Georgia, 'Times New Roman', serif;
+  --sectionface: Georgia, serif;
+  --titleface: Georgia, serif;
+  --captionface: Georgia, serif;
+  --rhythm: 1.56;
+}
+.paper.story.house.en .flow h3:not(.lead) {
+  font:
+    700 22px/1.25 Georgia,
+    serif;
+  letter-spacing: -0.015em;
+}
+.paper.story.house.en .flow p {
+  text-align: start;
+  hyphens: none;
+  line-height: 1.57;
+}
+.paper.story.house.en .flow h3.lead {
+  font-family: Georgia, serif;
+  letter-spacing: -0.035em;
+}
+.paper.story.house.en .flow .lead .storyDeck {
+  display: block;
+  margin-top: 9px;
+  font:
+    normal 24px/1.25 Georgia,
+    serif;
+  color: var(--tone);
+  letter-spacing: 0;
+}
+.paper.story.house.en.in-panorama .flow .lead .storyDeck {
+  color: var(--stock);
+}
+.paper.house.ug.in-classic {
+  --title-size: var(--master-title, 38pt);
+  --h-size: var(--master-section, 17pt);
+}
+.paper.house.in-classic .lead:after {
+  font-size: var(--master-deck, 13pt);
+}
+.paper.house .flow p[dir='ltr'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.paper.house .flow h3.lead[dir='ltr'] {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  line-height: 1.12;
+  unicode-bidi: isolate;
+}
+.paper.house.ug.in-classic .flow p {
+  font-size: calc(var(--master-body, 12pt) * var(--text-scale, 1));
+}
+.paper.house .flow .lead {
+  overflow-wrap: anywhere;
+}
+.paper.house.in-classic.en .flow p {
+  font-size: calc(var(--master-body, 12pt) * var(--text-scale, 1));
+  line-height: 1.62;
+}
+.paper.house.in-classic.en .flow h3.lead {
+  max-width: 100%;
+}
+.paper.house.en .folio-title {
+  font:
+    13px/1.4 Georgia,
+    serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.paper.house.en .running > span[dir='auto'] {
+  font:
+    14px/1.35 Georgia,
+    serif;
+  direction: ltr;
+}
+.paper.edition.t-NR .headline .secondary {
+  margin-top: 16px;
+  max-width: 94%;
+  text-wrap: balance;
+}
+.paper.edition.t-NR .teasers {
+  display: flex;
+  flex-direction: row;
+  width: auto;
+  justify-content: space-between;
+}
+.paper.edition.t-NR .teaser {
+  width: auto;
+  flex: 1;
+}
+.paper.edition .headline .secondary {
+  white-space: normal;
+}
+.paper.edition .headline[dir='ltr'] .secondary {
+  font-size: var(--secondary-size);
+}
+.paper.edition .headline[dir='rtl'] .secondary {
+  font-size: var(--secondary-size);
+}
+.paper.house.en .flow h3[data-section]:before {
+  font-size: 14px;
+}
+.paper.edition .teasers:empty {
+  display: none;
+}
+
+.paper.edition.t-NR.art-safe .titlebox {
+  left: 13mm;
+  right: 40%;
+  padding: 0;
+}
+.paper.edition.t-NR.art-safe .teasers {
+  left: 13mm;
+  right: 13mm;
+}
+.paper.edition .bleedArt {
+  z-index: -5;
+}
+.paper.edition:not(.art-safe):not(.t-PE):not(.t-PL) .headline {
+  overflow-wrap: anywhere;
+}
+.paper.edition .headline .secondary {
+  overflow-wrap: anywhere;
+}
+.paper.house.en .flow .lead .storyDeck {
+  text-wrap: balance;
+}

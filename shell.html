@@ -8,7 +8,7 @@
 <div class="libtop"><button data-act="nav" class="icon mobileNav" title="Navigation"><i data-i="panel-left"></i></button><h1 id="libtitle">Library</h1><div class="field search"><i data-i="search"></i><input id="query" type="search" placeholder="Search articles" aria-label="Search articles"></div><button data-act="language" id="language" title="Interface language">ئۇيغۇرچە</button><button data-act="new" class="ghost"><i data-i="plus"></i><span>New article</span></button><button data-act="fastCreate" id="fastCreate"><i data-i="sparkles"></i>Fast Create</button></div>
 <div id="ingest"><div class="linkline"><i data-i="link-2"></i><textarea id="links" rows="1" placeholder="Paste one or more article links" aria-label="Article links, one per line"></textarea><button data-act="import" class="primary">Import<i data-i="arrow-right"></i></button></div>
 <div class="under"><button data-act="paste"><i data-i="clipboard"></i>Paste text</button><button data-act="file"><i data-i="file-up"></i>Open file</button><span>or drop files here</span><small id="modeNote"></small></div></div>
-<div id="strip"></div>
+<div id="imageBudget" hidden>Auto images · Website first, then Codex</div><div id="strip"></div>
 <div id="filters"></div><div id="shelf"></div>
 </div></div>
 <div id="work">
@@ -21,7 +21,7 @@
 <main><nav id="navigator" aria-label="Document navigation"></nav><aside id="sidebar">
 <section id="article" hidden></section>
 <div class="designTitle"><div class="switch" id="designNav"></div></div>
-<section class="stylePanel"><h2><span id="stylesTitle">Cover layout</span><button data-act="layouts" class="textbtn">See all<i data-i="chevron-right"></i></button></h2><div id="styles"></div><div id="coverControls"></div></section>
+<button data-act="illustrate" class="textbtn" id="illustrate" hidden></button><section class="stylePanel"><h2><span id="stylesTitle">Cover layout</span><button data-act="layouts" class="textbtn">See all<i data-i="chevron-right"></i></button></h2><div id="styles"></div><div id="coverControls"></div></section>
 <section id="rearPanel" hidden></section><section id="colorPanel"></section>
 <section id="insideControls"></section>
 <section id="artPanel"><h2>Cover art<button class="textbtn" data-act="art" title="Upload cover art"><i data-i="image-plus"></i> Upload</button></h2><div id="covers"></div><div id="adjust"></div><button data-act="generate" class="wide generate"><i data-i="sparkles"></i>Create art with Codex</button></section>

@@ -1,5 +1,13 @@
 # Maqale
 
+## 0.5.1 · Magazine composition
+
+The production asset collector imports the house master's print sizes and gradients. Automatic layouts compare five rendered headline compositions. Purely Latin drafts with stale Uyghur metadata use the English reading direction.
+
+Website pictures are screened first on translated imports. When Fill missing images with Codex is enabled, the app can request a missing portrait cover and up to six inside images based on article length and section spacing. Fast Create retains its three candidates and can add illustrations for gaps. Original only never triggers automatic generation. Settings → ImageGen controls this behavior. Inside → Fill missing images can revisit a saved link. Review generated illustrations and source reuse rights before publication.
+
+Run `node tests/magazine.cjs` after building to check the long Latin headline, image spacing, and replayed imports with and without usable source photography.
+
 ## 0.5 · Apple Silicon and Windows x64 preview
 
 The Windows installer is a per-user NSIS wizard. Use the official Codex CLI, sign in with your own ChatGPT account and restart Maqale after installing Codex if needed. Ctrl+N starts a draft, Ctrl+L opens the library, Ctrl+E exports and Ctrl+P saves PDF. The app reads your own Terjiman glossary under %APPDATA% if present. Back up the Library in Settings before moving computers.

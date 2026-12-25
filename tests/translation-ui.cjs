@@ -3,6 +3,9 @@ const assert = require('node:assert/strict')
 ;(async () => {
   const { app, p, act, shot, errors } = await launch()
   try {
+    await p.evaluate(() => localStorage.setItem('maqaleDefaults', JSON.stringify({ fillImages: false })))
+    await p.reload()
+    await p.waitForSelector('#shelf .bookitem')
     await app.evaluate(({ ipcMain }) => {
       globalThis.runs = 0
       globalThis.reads = 0

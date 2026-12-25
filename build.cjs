@@ -28,6 +28,7 @@ let script = buildSync({
         'translation.js',
         'edition.js',
         'photos.js',
+        'magazine.js',
         'setup.js',
         'locale.js',
       ]
@@ -55,6 +56,8 @@ let doc = read('shell.html')
       read('covers.css') +
       read('interiors.css') +
       read('edition-paper.css') +
+      (pack && fs.existsSync('assets/master-type.css') ? read('assets/master-type.css') : '') +
+      read('master.css') +
       '.paper.house{--camo:url(' +
       camo +
       ')} ',

@@ -44,6 +44,7 @@ const defaults = {
   autoTranslate: true,
   autoUpdates: true,
   photoPolicy: 1,
+  fillImages: true,
   sectionStyle: 0,
   sectionPrompt: 'Keep the visual specific to this section. Strong subject separation and quiet edges.',
   size: 100,
@@ -249,7 +250,9 @@ function preferencesView(section = 'appearance') {
     panel = translationSettings()
   } else if (section === 'generation') {
     panel =
-      '<h3>Section images</h3><div class="prefForm">' +
+      '<h3>Section images</h3>' +
+      prefToggle('fillImages', 'Fill missing images with Codex', defaults.fillImages) +
+      '<p>Website images first. Codex can add one missing cover and up to six interior images per article.</p><div class="prefForm">' +
       labelSelect('photoPolicy', 'Images on imported links', [
         [0, 'Off'],
         [1, 'Review and place'],
@@ -262,7 +265,7 @@ function preferencesView(section = 'appearance') {
       ) +
       '</div><label>Image prompt<textarea data-default="sectionPrompt" maxlength="800">' +
       esc(defaults.sectionPrompt) +
-      '</textarea></label><p>Only public images at least 1,500 px wide. Translated imports send up to six previews and captions to Codex for screening. Original only keeps candidates offline after download. Automatic recreation uses up to three extra ImageGen requests per translated link.</p>' +
+      '</textarea></label><p>Only public images at least 1,500 px wide. Translated imports send up to six previews and captions to Codex for screening. Original only keeps candidates offline after download. Recreating existing images counts toward the six-image interior limit.</p>' +
       '<h3>ImageGen</h3><div id="accountLine">' +
       icon('square-terminal') +
       'Checking Codex…</div><div class="prefForm">' +
@@ -303,7 +306,7 @@ function preferencesView(section = 'appearance') {
     'Settings',
     '<div class="prefShell"><nav>' +
       nav +
-      '<small>Maqale · 0.5.0</small></nav><div class="prefPage">' +
+      '<small>Maqale · 0.5.1</small></nav><div class="prefPage">' +
       panel +
       '</div></div>',
     btn('close', 'Done', 'white'),
@@ -339,7 +342,7 @@ function preferencesView(section = 'appearance') {
               : control.value
         if (k === 'palette') $('#defaultstrip').innerHTML = strip(defaults.palette)
         saveDefaults()
-        if (k === 'autoTranslate') showTranslationMode()
+        if (['autoTranslate', 'photoPolicy', 'fillImages'].includes(k)) showTranslationMode()
       }),
   )
 }

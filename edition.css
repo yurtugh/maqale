@@ -570,3 +570,16 @@ html:not(.layoutMode) #spread [role='button']:focus-visible {
 .quickImageRow button.icon {
   flex: none;
 }
+#illustrate {
+  margin: 10px 18px 0;
+  padding: 8px 12px;
+  color: var(--light);
+  background: var(--alt);
+  border-radius: 8px;
+  justify-content: center;
+}
+#desk #imageBudget {
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 9px;
+}

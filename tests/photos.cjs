@@ -29,6 +29,7 @@ const fs = require('node:fs'),
         ],
       }))
       ipcMain.handle('generate', (_, value) => {
+        if (typeof value === 'string') return { pic: pics[0] }
         globalThis.photoCalls.push([value.pic === pics[0], value.prompt])
         return { pic: pics[1] }
       })
