@@ -23,17 +23,28 @@ const fs = require('node:fs')
     await menu('Toggle Inspector')
     await p.waitForSelector('body.closed')
     await menu('Toggle Inspector')
+    await p.waitForSelector('body:not(.closed) #sidebar')
+    await p.evaluate(
+      () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))),
+    )
     const before = parseInt(await p.textContent('#scale'))
     await menu('Zoom In')
-    await p.waitForTimeout(180)
+    await p.waitForFunction((n) => parseInt(document.querySelector('#scale').textContent) > n, before)
     assert(parseInt(await p.textContent('#scale')) > before)
     await menu('Fit Pages')
     await p.locator('#navigator [data-act="page:1"]').click()
     await p.waitForSelector('#styles.insideGrid')
     await shot('editor-olive')
-    for (const n of [6, 7, 8]) {
+    for (const n of [0, 4, 6, 7, 8]) {
       await act('interior:' + n)
       await p.evaluate(() => document.fonts.ready)
+      assert.equal(await p.locator('#measure .opener .imprint img').count(), 2)
+      assert.equal(await p.locator('#measure .opener .houseRule').count(), 1)
+      if (n === 4)
+        assert.deepEqual(
+          await p.locator('#measure .indexRow').evaluateAll((rows) => rows.map((row) => row.dataset.folio)),
+          ['01', '02'],
+        )
       await act('export')
       await act('pdf')
       await p.waitForFunction(

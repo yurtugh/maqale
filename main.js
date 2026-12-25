@@ -179,7 +179,7 @@ function cover(doc, back = false) {
   let c = base('back cabin', doc)
   colors(c, doc, false)
   let mark = branded(doc)
-    ? '<img class="logo" alt="YURTUGH" src="' + assets.shield + '">'
+    ? '<img class="logo" alt="YURTUGH" src="' + assets.onDark + '">'
     : '<div class="diamond"></div>'
   c.innerHTML =
     '<img class="full" alt="" src="' +
@@ -213,6 +213,12 @@ function flowPages() {
   pages = []
   if (d.include) pages.push(cover(d))
   layoutStory(d, pages)
+  const locations = new Map()
+  for (const p of pages)
+    for (const h of p.querySelectorAll('h3[data-section]')) locations.set(h.dataset.section, p.dataset.page)
+  for (const p of pages)
+    for (const link of p.querySelectorAll('.indexRow'))
+      link.dataset.folio = locations.get(link.dataset.ref) || ''
   if (d.include && d.back && (d.id === 'sample' || d.sampleArt)) pages.push(cover(d, true))
   for (let [i, p] of pages.entries()) {
     let f = p.querySelector('.flow')
@@ -226,18 +232,12 @@ function layoutStory(d, pages, firstOnly = false) {
     n = 0,
     sectionNo = 0
   function add() {
+    if (flow) composeUyghur(flow)
     if (firstOnly && n) throw firstPageComplete
     let c = storyShell(d, ++n)
     measure.append(c)
     pages.push(c)
     flow = c.querySelector('.flow')
-    if (n === 2 && d.photo && (d.sampleArt || d.id === 'sample') && [6, 7].includes(inner(d))) {
-      const image = el('secondaryPhoto', 'img')
-      image.alt = ''
-      image.src = assets.sky
-      if (inner(d) === 6) flow.append(image)
-      else c.append(image)
-    }
   }
   function fits() {
     return flow.scrollWidth <= flow.clientWidth + 1 && flow.scrollHeight <= flow.clientHeight + 1
@@ -315,44 +315,75 @@ function layoutStory(d, pages, firstOnly = false) {
     }
   }
   add()
-  const headingFirst = flow.parentElement.classList.contains('heading-first')
-  if (headingFirst) unit('h3', d.title, 'lead')
-  if ((d.usePhoto && assets[d.art]) || (d.photo && (d.id === 'sample' || d.sampleArt))) {
-    let pic = el('inside', 'figure')
-    pic.innerHTML =
-      '<img src="' +
-      (d.usePhoto ? assets[d.art] : assets.cabin) +
-      '" alt="">' +
-      (d.caption && !d.usePhoto ? '<figcaption>' + esc(d.caption) + '</figcaption>' : '')
-    if (d.caption?.length > 76) pic.classList.add('fullCaption')
-    flow.append(pic)
-    if (flow.parentElement.matches('.in-photo,.in-essay,.in-report')) {
-      flow.parentElement.classList.add('illustrated')
-      if (!fits()) pic.querySelector('img').style.height = '145px'
-    }
-  }
-  if (!headingFirst) unit('h3', d.title, 'lead')
-  let arr = d.body
+  const arr = d.body
     .split(/\n+/)
     .map((s) => s.trim())
     .filter(Boolean)
+  unit('h3', d.title, 'lead')
+  if (arr[0] && !/^(?:#{1,4}|>|•)\s/.test(arr[0]) && arr[0].length <= 520)
+    unit('p', arr.shift(), 'standfirst')
+  const divider = el('houseRule')
+  divider.append(el('gem', 'i'))
+  flow.append(divider)
+  if (!fits()) divider.remove()
+  const sections = arr.filter((s) => /^#{1,4}\s/.test(s))
+  if (inner(d) === 4 && sections.length >= 2) {
+    const index = el('sectionIndex')
+    const label = el('indexName')
+    label.textContent = d.lang === 'ug' ? 'مۇندەرىجە' : 'Contents'
+    index.append(label)
+    for (const [i, title] of sections.entries()) {
+      const row = el('indexRow')
+      row.dataset.ref = num(i + 1)
+      const name = el('', 'span')
+      name.textContent = title.replace(/^#+\s+/, '')
+      row.append(name, el('leader', 'i'))
+      index.append(row)
+      flow.append(index)
+      if (!fits() || index.offsetHeight > 440) {
+        row.remove()
+        if (index.children.length < 3) index.remove()
+        break
+      }
+    }
+  }
+  function plate(src, caption, secondary = false) {
+    const pic = el('inside', 'figure')
+    pic.innerHTML =
+      '<img src="' + src + '" alt="">' + (caption ? '<figcaption>' + esc(caption) + '</figcaption>' : '')
+    if (secondary) pic.classList.add('secondPlate')
+    else if (d.innerArt != null || d.usePhoto) {
+      pic.classList.add('portraitPlate')
+      const shot = d.artOptions?.[d.innerArt]
+      const point = d.focal ?? (shot?.index === 1 ? 37 : 50)
+      pic.firstElementChild.style.objectPosition = '50% ' + point + '%'
+    }
+    flow.append(pic)
+    if (!fits()) {
+      const image = pic.firstElementChild
+      const height = image.offsetHeight - (flow.scrollHeight - flow.clientHeight) - 4
+      if (height >= 160) image.style.height = height + 'px'
+      if (!fits()) {
+        image.style.height = ''
+        pic.remove()
+        add()
+        flow.append(pic)
+      }
+    }
+  }
+  const samplePhoto = d.photo && (d.id === 'sample' || d.sampleArt)
+  if (d.innerArt != null && d.artOptions?.[d.innerArt]) plate(d.artOptions[d.innerArt].pic, '')
+  else if (d.usePhoto && assets[d.art]) plate(assets[d.art], '')
+  else if (samplePhoto) plate(assets.cabin, d.caption)
   for (let [j, s] of arr.entries()) {
     if (/^#{1,4}\s/.test(s)) {
-      if (
-        (d.id === 'sample' || d.sampleArt) &&
-        d.photo &&
-        ![6, 7, 8].includes(inner(d)) &&
-        s === arr.filter((t) => t.startsWith('## ')).at(-1) &&
-        /^(## Closer to the ground|## يەرگە يېقىنلاشقاندا)$/.test(s)
-      ) {
-        let last = flow.lastElementChild
-        let occupied = last ? last.offsetTop + last.offsetHeight : 0
-        if (occupied > flow.clientHeight * 0.6) add()
-        if (!flow.childElementCount) {
-          let art = el('inside', 'figure')
-          art.innerHTML = '<img src="' + assets.sky + '" alt="" style="object-position:50% 32%;height:314px">'
-          flow.append(art)
-        }
+      if (samplePhoto && /^(## Closer to the ground|## يەرگە يېقىنلاشقاندا)$/.test(s)) {
+        if (
+          flow.childElementCount &&
+          flow.lastElementChild.offsetTop + flow.lastElementChild.offsetHeight > flow.clientHeight * 0.48
+        )
+          add()
+        plate(assets.sky, '', true)
       }
       let heading = s.replace(/^#+\s+/, '')
       let test = el('', 'h3')
@@ -369,6 +400,7 @@ function layoutStory(d, pages, firstOnly = false) {
     } else if (s.startsWith('> ')) unit('blockquote', s.slice(2), s.length > 300 ? 'longQuote' : '')
     else unit('p', s)
   }
+  composeUyghur(flow)
 }
 function frame(a, k) {
   let f = el('frame')
@@ -1026,7 +1058,7 @@ const samples = () =>
     : [
         {
           ...demo(),
-          interior: 6,
+          interior: 0,
           spec: combos.at(-2),
           artOptions: ART_EXAMPLES.map((pic, index) => ({ pic, index, zone: 'right' })),
           label: 'Airborne',
@@ -1881,6 +1913,7 @@ async function pump() {
           continue
         }
       } catch (e) {
+        if (fastId === x.id) fastId = ''
         x.error = e.name === 'Error' ? e.message : 'Could not read this page. Try pasting text.'
         x.reading = false
       }
@@ -1891,7 +1924,7 @@ async function pump() {
     activeRead = false
   }
 }
-function enqueue() {
+function enqueue(fast = false) {
   let rows = $('#links').value.trim().split(/\s+/).filter(Boolean)
   if (!rows.length) {
     $('#links').focus()
@@ -1920,10 +1953,11 @@ function enqueue() {
       ...blank(),
       source,
       reading: true,
-      translateOnImport: defaults.autoTranslate,
+      translateOnImport: fast || defaults.autoTranslate,
       title: host({ source }),
     }
-    openAfter = rows.length === 1 && defaults.autoTranslate ? x.id : ''
+    if (fast) fastId = x.id
+    openAfter = rows.length === 1 && x.translateOnImport ? x.id : ''
     persist(x, false, true)
   }
   $('#links').value = ''
@@ -2231,6 +2265,12 @@ function libraryAction(fn, val, button) {
       flush()
       itemInfo(x)
       break
+    case 'fastCreate':
+      quickView()
+      break
+    case 'createIssue':
+      startQuick()
+      break
     case 'import':
       enqueue()
       break
@@ -2241,6 +2281,7 @@ function libraryAction(fn, val, button) {
       refresh()
       break
     case 'archive':
+      if (x.id === fastId) fastId = ''
       x.archived = !x.archived
       persist(x, true)
       home(x.archived ? 'archive' : x.error ? 'queue' : 'library')

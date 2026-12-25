@@ -242,3 +242,53 @@
     }
   }
 }
+#ingest #fastCreate {
+  color: var(--light);
+  font-weight: 600;
+}
+.quick {
+  max-width: 440px;
+  line-height: 1.55;
+  color: var(--copy);
+}
+.quick input {
+  width: 100%;
+  margin-top: 9px;
+}
+.quick h3 {
+  margin: 22px 0 6px;
+  color: var(--maintext);
+}
+.quick p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+@media (max-width: 1150px) {
+  #ingest .under > span {
+    display: none;
+  }
+}
+.openingOptions {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+.openingOptions button {
+  flex: 1;
+  padding: 3px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+}
+.openingOptions button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.openingOptions img {
+  width: 100%;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+  border-radius: 3px;
+}
+#sidebar [data-act='matchHouse'] {
+  color: var(--light);
+  margin-bottom: 7px;
+}

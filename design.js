@@ -107,6 +107,8 @@ function extras(obj) {
   }
   for (let key of ['brand', 'tease', 'usePhoto', 'protect', 'linked', 'demoCopy'])
     if (typeof obj[key] === 'boolean') result[key] = obj[key]
+  if ([25, 37, 50, 65, 80].includes(obj.focal)) result.focal = obj.focal
+  if ([0, 1, 2].includes(obj.innerArt)) result.innerArt = obj.innerArt
   if (tuple(obj.spec)) result.spec = obj.spec
   if (Array.isArray(obj.changes)) result.changes = obj.changes.filter(tuple).slice(-24)
   return { ...result, ...readArt(obj) }
@@ -120,7 +122,8 @@ function teaserText(x) {
       .filter(Boolean)
   for (let [i, s] of sections.entries())
     if (/^#{1,4}\s+/.test(s)) {
-      let copy = sections[i + 1] || ''
+      const caption = sections[i + 1] || ''
+      const copy = caption.length <= 33 ? caption : ''
       list.push([s.replace(/^#+\s+/, ''), copy.startsWith('#') ? '' : copy.replace(/^> /, '')])
     }
   return list
@@ -137,7 +140,7 @@ function coverPage(x) {
     side = x.pos || 'right'
   let c = base(
     'cover edition ' +
-      (key === 'custom' ? 'custom ' : '') +
+      (key === 'custom' ? 'custom ' : key === 'sky' ? 'skyScene ' : '') +
       head +
       ' t-' +
       t +
@@ -155,8 +158,7 @@ function coverPage(x) {
   )
   colors(c, x, false)
   let year = new Date().getFullYear(),
-    label =
-      x.sampleArt || x.id === 'sample' ? (en ? 'Photo essay' : 'سۈرەتلىك ماقالە') : en ? 'Feature' : 'ماقالە'
+    label = category(x)
   let mastHTML = brand
     ? '<div class="mast"><div class="stamp"><img class="mk" alt="" src="' +
       assets.mk +
@@ -311,27 +313,11 @@ function coverPage(x) {
 }
 function storyShell(doc, n) {
   let key = insideKeys[inner(doc)],
-    c = base('story in-' + key + (n === 1 ? ' opener' : ''), doc)
+    c = base('story house in-' + key + (n === 1 ? ' opener' : ''), doc)
   c.dataset.page = num(n)
   colors(c, doc, true)
-  const magazine = branded(doc),
-    dark = key === 'classic' || key === 'dawn'
-  let logo = magazine
-    ? '<img alt="YURTUGH" class="logo' +
-      (dark ? ' on-dark' : '') +
-      '" src="' +
-      (dark ? assets.onDark : assets.shield) +
-      '">'
-    : '<div class="diamond"></div>'
-  const mast = magazine && key === 'classic' ? ' data-masthead="يۇرتۇغ ژۇرنىلى"' : ''
   c.innerHTML =
-    '<div class="running"' +
-    mast +
-    '><span>' +
-    esc(doc.title) +
-    '</span>' +
-    logo +
-    '</div><div class="flow" style="font-size:' +
+    '<div class="running"></div><div class="flow" style="font-size:' +
     ((doc.lang === 'ug' ? 26 : 22) * doc.size) / 100 +
     'px"></div><div class="folio"><b>' +
     num(n) +
@@ -339,7 +325,7 @@ function storyShell(doc, n) {
     esc(doc.title) +
     '</span><span class="mark">◆</span></div>'
   decorateStory(c, doc, n, key)
-  if (!magazine) c.style.setProperty('--camo', 'none')
+  if (!branded(doc)) c.style.setProperty('--camo', 'none')
   return c
 }
 let designTab = 'cover',
@@ -396,7 +382,7 @@ function thumbnails(root, full = false) {
   let inside = designTab === 'inside',
     choice = inside ? inner(d) : combos.findIndex((v) => v.join() === specFor(d).join())
   let options = (inside ? insideNames : setNames).map((label, i) => ({ label, i }))
-  if (inside) options = [...options.slice(6), ...options.slice(0, 6)]
+  if (inside) options = [options[0], ...options.slice(6), ...options.slice(1, 6)]
   if (!inside && full) options = [...options.slice(-2), ...options.slice(0, -2)]
   if (!inside && !full) {
     let list = choice < 0 ? [-1, 0, 2] : [choice, (choice + 1) % combos.length, (choice + 2) % combos.length]
@@ -449,11 +435,51 @@ function designPanel() {
         ...(d.sampleArt || d.id === 'sample' ? [['original', 'Original']] : []),
       ]
         .map(([v, n]) =>
-          btn('opener:' + v, n, '', pressed((d.usePhoto ? 'cover' : d.photo ? 'original' : 'hide') === v)),
+          btn(
+            'opener:' + v,
+            n,
+            '',
+            pressed(
+              (d.innerArt != null
+                ? 'choice' + d.innerArt
+                : d.usePhoto
+                  ? 'cover'
+                  : d.photo
+                    ? 'original'
+                    : 'hide') === v,
+            ),
+          ),
         )
         .join('') +
       '</div>' +
-      (!assets[d.art] ? '<div class="sub">Choose a picture under Cover to use it here.</div>' : '')
+      (!assets[d.art] ? '<div class="sub">Choose a picture under Cover to use it here.</div>' : '') +
+      (d.artOptions?.length
+        ? '<div class="openingOptions">' +
+          d.artOptions
+            .map((a, i) =>
+              btn(
+                'opener:choice' + i,
+                '<img alt="Image ' + (i + 1) + '" src="' + a.pic + '">',
+                '',
+                pressed(d.innerArt === i),
+              ),
+            )
+            .join('') +
+          '</div>'
+        : '')
+    if (d.innerArt != null || d.usePhoto) {
+      const focus = d.focal ?? (d.artOptions?.[d.innerArt]?.index === 1 ? 37 : 50)
+      $('#insideControls').insertAdjacentHTML(
+        'beforeend',
+        '<h2 style="margin-top:14px">Photo crop</h2><div class="switch">' +
+          [25, 37, 50, 65, 80]
+            .map((v, i) =>
+              btn('cropPhoto:' + v, ['Top', '↑', 'Middle', '↓', 'Low'][i], '', pressed(focus === v)),
+            )
+            .join('') +
+          '</div>',
+      )
+    }
   } else {
     $('#coverControls').innerHTML =
       action('shuffle', 'Shuffle', 'shuffle', 'ghost') +
@@ -547,8 +573,27 @@ function designAction(fn, v) {
       if (d.linked) d.paperColor = d.coverColor = colorId(d, inside)
       apply(false)
       break
+    case 'matchHouse':
+      popup(
+        'Apply YURTUGH layout?',
+        '<div class="hint">Match the cover to the title and sections, use the main magazine interior, and restore olive and sand. Your text and artwork stay in place. No Codex requests.</div>',
+        btn('close', 'Cancel') + btn('confirmHouse', 'Apply layout', 'white'),
+      )
+      break
+    case 'confirmHouse':
+      prepareIssue(d, false)
+      designTab = 'cover'
+      apply()
+      break
+    case 'cropPhoto':
+      d.focal = +v
+      apply(false)
+      break
     case 'opener':
+      delete d.focal
       if (v === 'cover' && !assets[d.art]) return notice('Select a cover picture first.')
+      delete d.innerArt
+      if (v.startsWith('choice') && d.artOptions?.[+v.slice(6)]) d.innerArt = +v.slice(6)
       d.usePhoto = v === 'cover'
       d.photo = v === 'original'
       apply(false)

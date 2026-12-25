@@ -42,11 +42,14 @@ let doc = read('shell.html')
       read('paper.css') +
       read('covers.css') +
       read('interiors.css') +
-      '.paper.in-classic{--camo:url(' +
+      '.paper.house{--camo:url(' +
       camo +
       ')} ',
   )
-  .replace('/*UI*/', () => read('ui.css') + read('library.css') + read('themes.css') + read('studio.css') + read('mac.css'))
+  .replace(
+    '/*UI*/',
+    () => read('ui.css') + read('library.css') + read('themes.css') + read('studio.css') + read('mac.css'),
+  )
   .replace(
     '/*DATA*/',
     () =>

@@ -646,3 +646,128 @@
   background: var(--tone);
   border-top: 5px solid var(--gold);
 }
+.paper.edition .full {
+  object-fit: cover;
+}
+.edition .stamp {
+  direction: rtl;
+}
+.edition .teasers {
+  counter-reset: feature;
+}
+.edition .teaser {
+  counter-increment: feature;
+  background: none;
+  text-shadow:
+    0 1px 6px #000,
+    0 0 12px #000b;
+  padding: 10px 4px 0;
+}
+.edition.ug .teaser {
+  font: 21px/1.4 Display;
+  text-align: right;
+}
+.edition .teaser:before {
+  content: counter(feature, decimal-leading-zero);
+  display: block;
+  color: var(--shine);
+  font: bold 17px Georgia;
+  margin-bottom: 5px;
+}
+.edition .teaser small {
+  color: var(--stock);
+}
+.edition .mast .mk,
+.edition .mast .wm {
+  filter: drop-shadow(0 2px 4px #0006);
+}
+.paper.edition:is(.t-PE, .t-PL) .enline[dir='ltr'] {
+  font: bold 15px/1.5 Georgia;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--shine);
+}
+.paper.edition.t-PE .mast {
+  border: none;
+}
+.paper.edition.t-PE.m-R .mastname {
+  font-size: 49px;
+}
+.paper.edition.t-PE.m-R:not(.art-safe) .mast {
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 25px 49px;
+  background: linear-gradient(#101707a8, transparent);
+}
+.paper.edition.t-PE .labelcut {
+  background: var(--tone);
+  padding: 6px 18px;
+  clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%, 0 43%);
+  color: var(--stock);
+  font-size: 18px;
+}
+.paper.edition.t-PE.tr-G .headline .accentline {
+  display: inline-block;
+  color: var(--ink);
+  background: var(--shine);
+  padding: 0 0.12em 0.07em;
+  margin-top: 0.09em;
+  text-shadow: none;
+  font-size: 0.9em;
+}
+.paper.edition.t-PE .titlebox {
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 14px;
+}
+.paper.edition.t-PE .titlebox:after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--shine);
+  transform: rotate(45deg);
+}
+.paper.edition.t-PE:not(.art-safe) .mist {
+  background: linear-gradient(#141d1566, transparent 20%, transparent 55%, #101508e8 97%);
+}
+.paper.edition.t-PE:not(.art-safe) .artfade {
+  background: linear-gradient(35deg, #10170de6, transparent 45%);
+}
+.paper.edition.t-PE.m-V:not(.art-safe) .mast {
+  border-left: 2px solid var(--gold);
+}
+/* The sample's canopy occupies the upper right. Keep the identity in the open sky. */
+.paper.edition.skyScene.t-PE.m-R:not(.art-safe) .mast {
+  right: 52%;
+  padding: 34px 0 0 48px;
+  background: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.paper.edition.skyScene.t-PE.m-R:not(.art-safe) .mastname {
+  font-size: 37px;
+}
+.paper.edition.skyScene.t-PE.m-R:not(.art-safe) .mast .mk {
+  width: 54px;
+}
+.paper.edition.skyScene.t-PE.m-R:not(.art-safe) .titlebox {
+  right: 53%;
+}
+.paper.edition.skyScene.t-PE.m-R:not(.art-safe) .mist {
+  background:
+    radial-gradient(ellipse 73% 30% at 0 0, #11190d 0%, #11190d8a 53%, transparent 98%),
+    linear-gradient(transparent 55%, #101508ed 98%);
+}
+.edition.te-2C .teaser {
+  border: 0;
+  border-top: 3px solid var(--gold);
+  max-width: 47%;
+}
+.edition .teaser:before {
+  color: var(--shine);
+  letter-spacing: 1px;
+}
