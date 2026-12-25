@@ -1,12 +1,14 @@
 # Maqale
 
-## 0.4 · Apple Silicon preview
+## 0.4.1 · Apple Silicon preview
+
+Click a photo in Design, enter optional direction and choose Change image. This uses one Codex ImageGen request with the selected photo, article context and the YURTUGH photo rules. Click the same photo again to restore the original. The settings icon beside Change image opens the section manager.
 
 Start in English or Uyghur. Setup lets you pick an appearance, connect your local ChatGPT account through Codex CLI and choose an optional folder of TTF, OTF, WOFF or WOFF2 fonts. Fonts in the inspector changes the active article. Only use shareable fonts for HTML and PDF. Fast Create uses the house typefaces.
 
 Use Edit layout to drag objects on the visible page. Arrow keys move the selection by one page pixel and Shift moves it by ten. Check warnings before export. Movement is scoped to the current page and design. Changing the text or layout can move a paragraph to another page and invalidate its manual placement. Undo and reset are available during editing. Back configures the last page and its own photograph or artwork.
 
-Normal imports can find and screen source photographs. In Settings → ImageGen choose Off, Review and place or Recreate automatically. Review sends up to six small previews with section context to Codex for a translated import. Original-only imports keep eligible downloaded photos for manual review without an AI request. Auto recreation asks for up to three extra images and uses the subscription. Fast Create has its own three-image workflow. Inside → Section images lets you change the assignment, edit the prompt, review generated alternatives or return to the original. Export source credits separately and verify permissions. Screening is fallible.
+Normal imports can find and screen source photographs. In Settings → ImageGen choose Off, Review and place or Recreate automatically. Review sends up to six small previews with section context to Codex for a translated import. Original-only imports keep eligible downloaded photos for manual review without an AI request. Auto recreation asks for up to three extra images and uses the subscription. Fast Create has its own three-image workflow. Inside → Change image → settings icon lets you change the assignment, edit the prompt, review generated alternatives or return to the original. Export source credits separately and verify permissions. Screening is fallible.
 
 The Mac build includes an extract of Terjiman language guidance when packaged on a configured machine. It reads personal terms locally. It never bundles a user's glossary. Daily version checks use GitHub Releases in this repository. Downloads are manual. The local build uses ad hoc signing and has no Apple notarization.
 
