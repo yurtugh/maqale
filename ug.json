@@ -491,7 +491,7 @@
   "Source image": "مەنبە رەسىمى",
   "Spine": "دۈمبە",
   "Split": "بۆلۈنگەن",
-  "Split column": "بۆلۈنمە تۈۋرۈك",
+  "Full field": "تولۇق كۆرۈنۈش",
   "Split frame": "بۆلۈنگەن رامكا",
   "Spread": "قوش بەت",
   "Standalone HTML": "مۇستەقىل HTML",
@@ -611,5 +611,14 @@
   "shared terms ·": "ئورتاق ئاتالغۇلار ·",
   "story house in-": "قەۋەتلىك ئۆي -",
   "to review": "تەكشۈرۈلىدىغان",
-  "words": "سۆز"
+  "words": "سۆز",
+  "Fill missing images with Codex": "يېتىشمىگەن رەسىملەرنى Codex بىلەن تولۇقلاش",
+  "Website images first. Codex can add one missing cover and up to six interior images per article.": "ئاۋۋال تور بەتتىكى رەسىملەر ئىشلىتىلىدۇ. Codex بىر مۇقاۋا ۋە ئالتە پارچىغىچە ئىچكى رەسىم تولۇقلىيالايدۇ.",
+  "Fill missing images": "رەسىم تولۇقلاش",
+  "Stop images": "رەسىم ياساشنى توختىتىش",
+  "Images placed": "رەسىملەر قويۇلدى",
+  "Auto images · Website first, then Codex": "ئاپتوماتىك رەسىم · ئاۋۋال تور بەت، ئاندىن Codex",
+  "Translation did not return Uyghur. Original kept.": "تەرجىمە ئۇيغۇرچە چىقمىدى. ئەسلى تېكىست ساقلاندى.",
+  "Codex receives the cleaned text, matching terms and illustration briefs. This uses your subscription for translation and three ImageGen requests. The first photo goes on the cover and the second inside. Long articles may request more inside images for missing sections. Review before export.": "تازىلانغان تېكىست، ماس ئاتالغۇلار ۋە رەسىم كۆرسەتمىلىرى Codex قا يوللىنىدۇ. مۇشتەرىلىكىڭىز ئارقىلىق تەرجىمە قىلىنىپ، ئۈچ رەسىم ياسىلىدۇ. بىرىنچىسى مۇقاۋىغا، ئىككىنچىسى ئىچكى بەتكە قويۇلىدۇ. چىقىرىشتىن بۇرۇن تاللاشلارنى تەكشۈرۈڭ. ئۇزۇن ماقالىلەر ئۈچۈن قوشۇمچە رەسىم ياسىلىشى مۇمكىن.",
+  "Only public images at least 1,500 px wide. Translated imports send up to six previews and captions to Codex for screening. Original only keeps candidates offline after download. Recreating existing images counts toward the six-image interior limit.": "كەڭلىكى كەم دېگەندە 1500 پىكسېل بولغان ئاممىۋى رەسىملەر تاللىنىدۇ. تەرجىمە قىلغاندا ئالتە رەسىمگىچە كىچىك نۇسخىسى ۋە ئىزاھاتى Codex قا يوللىنىدۇ. قايتا ياسالغان رەسىملەرمۇ ئالتە رەسىم چەكلىمىسىگە كىرىدۇ."
 }

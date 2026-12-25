@@ -4,6 +4,8 @@ let translatingId = '',
 function showTranslationMode() {
   const on = defaults.autoTranslate
   $('[data-act=import]').innerHTML = (on ? 'Import & translate' : 'Import') + icon('arrow-right')
+  const help = $('#imageBudget')
+  if (help) help.hidden = !(on && defaults.photoPolicy && defaults.fillImages)
   $('#modeNote').innerHTML =
     btn(
       'translateToggle',
@@ -210,11 +212,20 @@ function finishTranslation(x) {
     fastId = ''
     prepareIssue(x)
   }
+  if (!quick) {
+    if (!x.art || x.art === 'none') x.protect = true
+    trackCover(x, automaticCover(x))
+  }
   x.arrived = true
   persist(x, false, true)
   refresh()
-  if (quick) runBatch(x)
-  else if (autoQueue.delete(x.id)) autoPhotos(x)
+  const replace = autoQueue.delete(x.id)
+  const fill = defaults.photoPolicy !== 0 && defaults.fillImages && Boolean(x.source || quick)
+  if (quick)
+    runBatch(x).then((completed) => {
+      if (completed) illustrate(x, replace, fill)
+    })
+  else illustrate(x, replace, fill, true)
   if (openAfter === x.id) {
     openAfter = ''
     if (
@@ -265,6 +276,8 @@ async function runTranslations() {
       if (response.error) throw Error(response.error)
       if (!response.title || !response.body || !response.translation)
         throw Error('Translation incomplete. Your source was kept.')
+      if (!isUyghurText(response.body) && textLang(response.body) === 'en')
+        throw Error('Translation did not return Uyghur. Original kept.')
       Object.assign(x, response, {
         translating: false,
         translationError: '',

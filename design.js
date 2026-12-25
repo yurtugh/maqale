@@ -24,7 +24,7 @@ const axis = [
       PE: 'Photo essay',
       PL: 'Color plate',
       NF: 'Framed',
-      NR: 'Split column',
+      NR: 'Full field',
     },
   ],
   ['Fade', { TB: 'Two edges', DG: 'Diagonal', SD: 'Side', BT: 'Deep bottom' }],
@@ -56,7 +56,7 @@ const setNames = [
   'Photo essay',
   'Color plate',
   'Framed',
-  'Split column',
+  'Full field',
 ]
 const combos = [
   ...MASTER,
@@ -143,7 +143,7 @@ function teaserText(x) {
 function coverPage(x) {
   let [m, t, f, motif, te, tr] = specFor(x),
     brand = branded(x),
-    en = x.lang === 'en',
+    en = textLang(x.title, x.lang) === 'en',
     key = x.art,
     art = assets[key],
     safe = (x.protect ?? key === 'highland') && art
@@ -168,9 +168,13 @@ function coverPage(x) {
       (safe ? ' art-safe' : ''),
     x,
   )
+  c.dir = en ? 'ltr' : 'rtl'
+  c.lang = en ? 'en' : 'ug'
+  c.classList.toggle('en', en)
+  c.classList.toggle('ug', !en)
   colors(c, x, false)
   let year = new Date().getFullYear(),
-    label = category(x)
+    label = category({ ...x, lang: en ? 'en' : 'ug' })
   let mastHTML = brand
     ? '<div class="mast"><div class="stamp"><img class="mk" alt="" src="' +
       assets.mk +
@@ -186,7 +190,7 @@ function coverPage(x) {
       '</span><span>' +
       year +
       '</span></div>'
-  let gap = name.search(/[:：]/),
+  let gap = name.search(/[:：](?=\s|[ء-ۿ])/),
     a = gap > 0 ? name.slice(0, gap + 1) : name,
     b = gap > 0 ? name.slice(gap + 1).trim() : ''
   let words = a.trim().split(/\s+/),
@@ -203,11 +207,11 @@ function coverPage(x) {
     esc(first) +
     '</span>' +
     (rest ? ' <span class="accentline">' + esc(rest) + '</span>' : '') +
-    (b ? '<span class="secondary">' + esc(b) + '</span>' : '')
+    (b ? '<span class="secondary" dir="' + dir(b) + '">' + esc(b) + '</span>' : '')
   let teaser =
     x.tease === false || (['PE', 'PL'].includes(t) && x.tease !== true)
       ? []
-      : teaserText(x).slice(0, { SB: 1, R3: 3, VL: 3, '2C': 2 }[te])
+      : teaserText(x).slice(0, t === 'NR' ? 3 : { SB: 1, R3: 3, VL: 3, '2C': 2 }[te])
   let tags = teaser.length
     ? '<div class="teasers">' +
       teaser
@@ -236,12 +240,25 @@ function coverPage(x) {
     (x.subtitle ? '<div class="enline" dir="' + dir(x.subtitle) + '">' + esc(x.subtitle) + '</div>' : '') +
     '</div>' +
     tags
+  if (!safe && ['BL', 'BB', 'BR'].includes(t) && ['DG', 'SD', 'BT'].includes(f)) {
+    c.classList.add('houseFade')
+    c.querySelector('.artfade').classList.add('shade' + f)
+  }
   imageSlot(c.querySelector('img.full'), x, 'cover')
+  const picture = c.querySelector('img.full')
+  if (picture) {
+    const bleed = picture.cloneNode(false)
+    bleed.className = 'bleedArt'
+    bleed.removeAttribute('data-slot')
+    c.prepend(bleed)
+  }
   measure.append(c)
   const box = c.querySelector('.titlebox'),
     h = c.querySelector('h1'),
     split = c.querySelector('.splitname'),
     tips = c.querySelector('.teasers')
+  h.dir = en ? 'ltr' : 'rtl'
+  if (split) split.dir = dir(split.textContent)
   if (tips) {
     if (te === 'VL' && !safe && ['BR', 'BL'].includes(t)) {
       tips.style.width = t === 'BL' && m === 'V' ? '17%' : '24%'
@@ -283,22 +300,48 @@ function coverPage(x) {
           .some((b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top),
     )
   }
-  let size = ['PE', 'PL'].includes(t) ? (en ? 73 : 83) : en ? 89 : 99
+  const metrics = getComputedStyle(c)
+  const points = (key, def) => parseFloat(metrics.getPropertyValue('--master-' + key)) || def
+  const master = (points('headline', 46) * 96) / 72
+  const maxSecond = (points('second', 20) * 96) / 72
+  const baseSize = Math.round(master * (a.length <= 24 ? 1.34 : a.length <= 50 ? 1.14 : 1) * (en ? 0.92 : 1))
+  let size = baseSize
+  const setSize = (n) => {
+    c.style.setProperty('--fs', n + 'px')
+    c.style.setProperty(
+      '--secondary-size',
+      Math.min(maxSecond * (en ? 1.12 : 1.15), Math.max(en ? 19 : 21, n * 0.47)) + 'px',
+    )
+  }
   let maxHeight = t === 'PL' ? 375 : t === 'SP' ? 355 : t === 'UT' ? 365 : t === 'TB' ? 316 : 423
   if (tips && te === 'VL' && t !== 'UT' && !safe && !['BR', 'BL', 'SP'].includes(t))
     maxHeight = Math.min(maxHeight, 1123 - 285 - tips.offsetHeight - (t === 'TB' ? 78 : 0))
   if (safe && t === 'UT') maxHeight = 330
+  if (t === 'NR' && b && a.length <= 26 && en && !safe) h.style.whiteSpace = 'nowrap'
   function fit() {
-    c.style.setProperty('--fs', size + 'px')
-    while (
-      size > 23 &&
-      (collides() ||
-        box.scrollHeight > maxHeight ||
-        h.scrollWidth > h.clientWidth + 1 ||
-        (split && (split.scrollHeight > 240 || split.scrollWidth > split.clientWidth + 1)))
-    ) {
-      size -= 2
-      c.style.setProperty('--fs', size + 'px')
+    function fits(n) {
+      setSize(n)
+      return (
+        !collides() &&
+        box.scrollHeight <= maxHeight &&
+        h.scrollWidth <= h.clientWidth + 1 &&
+        (!split || (split.scrollHeight <= 240 && split.scrollWidth <= split.clientWidth + 1))
+      )
+    }
+    size = baseSize
+    if (fits(size)) return
+    let low = 24,
+      high = baseSize - 1
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2)
+      if (fits(middle)) low = middle
+      else high = middle - 1
+    }
+    size = low
+    setSize(size)
+    if (size < 38 && h.style.whiteSpace === 'nowrap') {
+      h.style.whiteSpace = 'normal'
+      fit()
     }
   }
   fit()
@@ -312,7 +355,6 @@ function coverPage(x) {
     tips.remove()
     issue.push('Cover teasers hidden for space. Try a shorter headline or another layout.')
     c.style.setProperty('--bottom', '64px')
-    size = en ? 74 : 83
     fit()
   }
   if (
@@ -478,6 +520,7 @@ function designPanel() {
     btn('part:cover', icon('image') + 'Cover', '', pressed(designTab === 'cover')) +
     btn('part:inside', 'Inside', '', pressed(inside)) +
     btn('part:back', 'Back', '', pressed(designTab === 'back'))
+  updateIllustrations(d)
   const rear = designTab === 'back'
   $('#rearPanel').hidden = !rear
   for (const node of $$('.stylePanel,#colorPanel')) node.hidden = rear
@@ -540,6 +583,7 @@ function designPanel() {
             .join('') +
           '</div>'
         : '')
+    updateIllustrations(d)
     if (d.innerArt != null || d.usePhoto) {
       const focus = d.focal ?? (d.artOptions?.[d.innerArt]?.index === 1 ? 37 : 50)
       $('#insideControls').insertAdjacentHTML(

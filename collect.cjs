@@ -50,3 +50,44 @@ let fonts = Object.entries({
 
 const camo = uri(mag + 'article-01/camo_bg.png', 'image/png')
 fs.writeFileSync('assets/master.json', JSON.stringify({ combinations, img, fonts, camo }))
+
+// Import metrics and paint from the local YURTUGH masters. Keep executable template
+// code, publication history and local article metadata out of the app bundle.
+const front = read(master + 'assets/cover_base.html')
+const body = read(master + 'assets/template.html')
+function rule(sheet, key) {
+  const line = sheet.split('\n').find((l) => l.startsWith(key + '{'))
+  if (!line) throw Error('Missing master rule ' + key)
+  return line.split('{')[1].split('}')[0]
+}
+function metric(sheet, key, property) {
+  const value = rule(sheet, key)
+    .split(';')
+    .find((v) => v.startsWith(property + ':'))
+    ?.split(':')[1]
+  if (!value || !/^\d+(\.\d+)?(mm|pt)?$/.test(value)) throw Error('Check master metric ' + key + property)
+  return value
+}
+const typography = {
+  title: metric(body, 'h1', 'font-size'),
+  body: metric(body, 'p', 'font-size'),
+  section: metric(body, 'h2', 'font-size'),
+  deck: metric(body, '.sub', 'font-size'),
+  kicker: metric(front, '.kicker', 'font-size'),
+  latin: metric(front, '.en', 'font-size'),
+  headline: rule(front, '.t1').match(/([\d.]+)pt/)[1] + 'pt',
+  second: rule(front, '.t2').match(/([\d.]+)pt/)[1] + 'pt',
+  leading: metric(front, '.t1', 'line-height'),
+}
+const paint = ['.topshade', '.fDG', '.fSD', '.fBT']
+  .map((k, i) => '.edition .' + ['mist', 'shadeDG', 'shadeSD', 'shadeBT'][i] + '{' + rule(front, k) + '}')
+  .join('\n')
+fs.writeFileSync(
+  'assets/master-type.css',
+  '.paper{' +
+    Object.entries(typography)
+      .map(([k, v]) => '--master-' + k + ':' + v)
+      .join(';') +
+    '}\n' +
+    paint.replace('.edition .mist', '.edition.houseFade .mist'),
+)

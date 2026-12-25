@@ -142,6 +142,7 @@ async function init() {
   ex = samples()
   recoverDrafts()
   for (let x of [...docs]) {
+    normalizeArticleLanguage(x)
     if (x.id === 'sample') x.sampleArt = true
     if (x.translating) {
       translationFailure(x, 'Translation interrupted. Retry from saved text.')
@@ -278,6 +279,7 @@ function layoutStory(d, pages, firstOnly = false) {
     measure.append(c)
     pages.push(c)
     flow = c.querySelector('.flow')
+    c.style.setProperty('--text-scale', String(d.size / 100))
   }
   function fits() {
     return flow.scrollWidth <= flow.clientWidth + 1 && flow.scrollHeight <= flow.clientHeight + 1
@@ -286,7 +288,26 @@ function layoutStory(d, pages, firstOnly = false) {
     let b = el(cls, tag)
     if (tag === 'h3' && !cls) b.dataset.section = num(++sectionNo)
     b.textContent = s
+    if (cls === 'lead') {
+      b.dir = dir(s)
+      if (d.lang === 'en' && s.length > 48 && /^.{4,55}:\s/.test(s)) {
+        const cut = s.indexOf(':') + 1
+        b.textContent = s.slice(0, cut)
+        const deck = el('storyDeck', 'span')
+        deck.textContent = s.slice(cut)
+        b.append(deck)
+      }
+    }
     flow.append(b)
+    if (cls === 'lead') {
+      const start = parseFloat(getComputedStyle(b).fontSize)
+      let n = Math.max(start, d.lang === 'en' ? 42 : 49)
+      const height = flow.clientHeight * 0.29
+      do {
+        b.style.fontSize = n + 'px'
+        n -= 2
+      } while ((b.offsetHeight > height || b.scrollWidth > b.clientWidth + 1) && n >= 24)
+    }
     if (fits()) return
     b.remove()
     if (flow.children.length && tag !== 'p' && cls !== 'longQuote') {
@@ -355,10 +376,8 @@ function layoutStory(d, pages, firstOnly = false) {
     }
   }
   add()
-  const arr = d.body
-    .split(/\n+/)
-    .map((s) => s.trim())
-    .filter(Boolean)
+  const arr = magazineLines(d.body)
+  const originalLineCount = arr.length
   if (inner(d) === 2) {
     const page = flow.parentElement
     const head = el('dispatchHead', 'h3')
@@ -406,7 +425,7 @@ function layoutStory(d, pages, firstOnly = false) {
       '<img src="' + src + '" alt="">' + (caption ? '<figcaption>' + esc(caption) + '</figcaption>' : '')
     imageSlot(pic.firstElementChild, d, secondary ? 'secondary' : 'inside', sectionNo)
     if (secondary) pic.classList.add('secondPlate')
-    else if (d.innerArt != null || d.usePhoto) {
+    else if (!sectionNo && !currentPhoto(d, 0) && (d.innerArt != null || d.usePhoto)) {
       pic.classList.add('portraitPlate')
       const shot = d.artOptions?.[d.innerArt]
       const point = d.focal ?? (shot?.index === 1 ? 37 : 50)
@@ -439,12 +458,19 @@ function layoutStory(d, pages, firstOnly = false) {
       }
     }
   }
+  const extraPhotos = new Map(
+    (d.photos?.length ? pictureAnchors(d) : [])
+      .filter((p) => p.line != null && currentPhoto(d, p.section))
+      .map((p) => [p.line, currentPhoto(d, p.section)]),
+  )
   const samplePhoto = d.photo && (d.id === 'sample' || d.sampleArt)
   if (currentPhoto(d, 0)) plate(currentPhoto(d, 0), '')
   else if (d.innerArt != null && d.artOptions?.[d.innerArt]) plate(d.artOptions[d.innerArt].pic, '')
   else if (d.usePhoto && assets[d.art]) plate(assets[d.art], '')
   else if (samplePhoto) plate(assets.cabin, d.caption)
+  const removedLead = originalLineCount - arr.length
   for (let [j, s] of arr.entries()) {
+    if (extraPhotos.has(j + removedLead)) plate(extraPhotos.get(j + removedLead), '')
     if (/^#{1,4}\s/.test(s)) {
       if (samplePhoto && /^(## Closer to the ground|## يەرگە يېقىنلاشقاندا)$/.test(s)) {
         if (
@@ -657,6 +683,19 @@ function render() {
     strip.append(b)
   })
   draw(true)
+}
+function textLang(value, fallback = 'en') {
+  const ar = (value.match(/\p{Script=Arabic}/gu) || []).length
+  const latin = (value.match(/\p{Script=Latin}/gu) || []).length
+  return ar >= 3 && ar > latin * 0.28 ? 'ug' : latin >= 3 ? 'en' : fallback
+}
+function normalizeArticleLanguage(x) {
+  if (!x.body) return
+  if (x.lang === 'ug' && !/[ء-ۿ]/.test(x.body) && textLang(x.body) === 'en') {
+    x.lang = 'en'
+    x.direction = 'auto'
+    if (x.pos === 'right') x.pos = 'left'
+  }
 }
 const rtl = (s) => /[\u0600-\u06FF]/.test(s)
 function extract(html, url = '') {
@@ -987,6 +1026,9 @@ function act(action, button) {
       else photoEditor()
       break
     }
+    case 'illustrate':
+      illustrationAction()
+      break
     case 'photos':
       photoEditor()
       break
@@ -1898,6 +1940,7 @@ function launch(x, write = false) {
     x.demoCopy = true
     persist(x)
   }
+  normalizeArticleLanguage(x)
   d = x
   artURLs()
   page = 0
@@ -2075,7 +2118,7 @@ async function pump() {
         if (item.body.length > 150000) throw Error('Text exceeds 150,000 characters.')
         const sources = item.imageCandidates || []
         delete item.imageCandidates
-        if (sources.length && defaults.photoPolicy && fastId !== x.id) {
+        if (sources.length && defaults.photoPolicy) {
           try {
             x.photos = await sourcePhotos(item, sources, x.translateOnImport)
             if (x.translateOnImport && defaults.photoPolicy === 2 && x.photos.length) autoQueue.add(x.id)
@@ -2092,7 +2135,7 @@ async function pump() {
         })
         if (x.lang === 'ug') x.pos = 'right'
         if (x.translateOnImport) {
-          if ((item.sourceLanguage === 'ug' && rtl(item.body)) || isUyghurText(item.body)) {
+          if (isUyghurText(item.body) && textLang(item.body) === 'ug') {
             Object.assign(x, {
               pending: false,
               lang: 'ug',
@@ -2266,6 +2309,7 @@ function cleanDraft(o) {
         }
       }
   }
+  normalizeArticleLanguage(x)
   return x
 }
 function merge(items) {

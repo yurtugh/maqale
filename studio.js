@@ -250,6 +250,7 @@ async function runBatch(quickDoc = null) {
     else notice(message)
     studioButton()
   }
+  return !current.cancel && completed.length > 0
 }
 function refreshArt(job) {
   if (d.id !== job.id) return
@@ -425,7 +426,7 @@ function quickView() {
     'Fast Create',
     '<div class="quick"><label>Public article link<input type="url" id="fastURL" placeholder="https://…" value="' +
       esc($('#links').value.trim()) +
-      '"></label><h3>YURTUGH · A4 magazine</h3><p>Extract the article, translate and proofread it in Uyghur, then choose a cover based on the headline and sections. Existing Uyghur text stays intact.</p><p>Codex receives the cleaned text, matching terms and illustration briefs. This uses your subscription for translation and three ImageGen requests. The first photo goes on the cover and the second inside. Review the other choices before exporting.</p></div>',
+      '"></label><h3>YURTUGH · A4 magazine</h3><p>Extract the article, translate and proofread it in Uyghur, then choose a cover based on the headline and sections. Existing Uyghur text stays intact.</p><p>Codex receives the cleaned text, matching terms and illustration briefs. This uses your subscription for translation and three ImageGen requests. The first photo goes on the cover and the second inside. Long articles may request more inside images for missing sections. Review before export.</p></div>',
     btn('close', 'Cancel') + btn('createIssue', 'Create article', 'primary'),
   )
   $('#fastURL').focus()
@@ -453,15 +454,6 @@ function startQuick() {
 }
 function prepareIssue(x, quick = true) {
   const sections = teaserText(x).length
-  const long = Array.from(x.title).length > 46
-  const training = ['Training', 'تەلىم ۋە مەشىق'].includes(category(x))
-  const spec = long
-    ? ['B', 'BB', 'BT', 'DI', 'SB', 'G']
-    : training
-      ? ['B', 'BL', 'DG', 'BR', 'SB', 'L']
-      : sections >= 2
-        ? ['R', 'BL', 'SD', 'DI', '2C', 'G']
-        : ['R', 'PE', 'DG', 'BR', 'SB', 'H']
   Object.assign(x, {
     brand: true,
     layout: 0,
@@ -476,6 +468,6 @@ function prepareIssue(x, quick = true) {
     pos: x.lang === 'ug' ? 'right' : 'left',
     ready: false,
   })
-  trackCover(x, spec)
+  trackCover(x, automaticCover(x))
   if (quick) x.instructions = cleanInstructions({ ...articlePrompt(x), amount: 3, zone: 'right' })
 }

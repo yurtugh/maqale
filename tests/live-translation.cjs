@@ -5,6 +5,9 @@ const fs = require('node:fs')
 ;(async () => {
   const { app, p, shot, act, errors, dir } = await launch()
   try {
+    await p.evaluate(() => localStorage.setItem('maqaleDefaults', JSON.stringify({ fillImages: false })))
+    await p.reload()
+    await p.waitForSelector('#shelf .bookitem')
     await shot('translation-home')
     await act('translationPrefs')
     await p.waitForSelector('#terjimanStatus b')

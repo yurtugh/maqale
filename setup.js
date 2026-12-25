@@ -164,7 +164,7 @@ async function checkUpdates(manual) {
   if (!result.error) localStorage.setItem('updateCheck', String(Date.now()))
   popup(
     'Updates',
-    '<p>Maqale 0.5.0</p><p>' +
+    '<p>Maqale 0.5.1</p><p>' +
       (result.available
         ? 'New version available'
         : result.empty
