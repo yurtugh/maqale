@@ -20,7 +20,19 @@ for (const n of 'link-2 clipboard arrow-right file-text book-open columns-2 stre
 let script = buildSync({
   stdin: {
     contents: read('main.js').replace('/*DESIGN*/', () =>
-      ['design.js', 'interiors.js', 'preferences.js', 'studio.js', 'translation.js'].map(read).join('\n'),
+      [
+        'design.js',
+        'interiors.js',
+        'preferences.js',
+        'studio.js',
+        'translation.js',
+        'edition.js',
+        'photos.js',
+        'setup.js',
+        'locale.js',
+      ]
+        .map(read)
+        .join('\n'),
     ),
     resolveDir: process.cwd(),
     loader: 'js',
@@ -42,13 +54,20 @@ let doc = read('shell.html')
       read('paper.css') +
       read('covers.css') +
       read('interiors.css') +
+      read('edition-paper.css') +
       '.paper.house{--camo:url(' +
       camo +
       ')} ',
   )
   .replace(
     '/*UI*/',
-    () => read('ui.css') + read('library.css') + read('themes.css') + read('studio.css') + read('mac.css'),
+    () =>
+      read('ui.css') +
+      read('library.css') +
+      read('themes.css') +
+      read('studio.css') +
+      read('mac.css') +
+      read('edition.css'),
   )
   .replace(
     '/*DATA*/',

@@ -11,6 +11,13 @@ const assert = require('node:assert/strict')
   })
   try {
     const p = await app.firstWindow()
+    await p.waitForSelector('#finishSetup,html.setupReady')
+    if (await p.locator('#finishSetup').count()) {
+      await p.waitForTimeout(300)
+      await p.screenshot({ path: 'tests/output/onboard.png' })
+      await p.locator('#finishSetup').click()
+      await p.waitForSelector('html.setupReady')
+    }
     p.setDefaultTimeout(7000)
     await p.waitForSelector('#shelf .bookitem')
     const userData = await app.evaluate(({ app }) => app.getPath('userData'))

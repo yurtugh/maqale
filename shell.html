@@ -5,9 +5,9 @@
 <div id="home">
 <nav id="rail" aria-label="Main"></nav>
 <div id="desk">
-<div class="libtop"><button data-act="nav" class="icon mobileNav" title="Navigation"><i data-i="panel-left"></i></button><h1 id="libtitle">Library</h1><div class="field search"><i data-i="search"></i><input id="query" type="search" placeholder="Search articles" aria-label="Search articles"></div><button class="white" data-act="new"><i data-i="plus"></i><span>New article</span></button></div>
+<div class="libtop"><button data-act="nav" class="icon mobileNav" title="Navigation"><i data-i="panel-left"></i></button><h1 id="libtitle">Library</h1><div class="field search"><i data-i="search"></i><input id="query" type="search" placeholder="Search articles" aria-label="Search articles"></div><button data-act="language" id="language" title="Interface language">ئۇيغۇرچە</button><button data-act="new" class="ghost"><i data-i="plus"></i><span>New article</span></button><button data-act="fastCreate" id="fastCreate"><i data-i="sparkles"></i>Fast Create</button></div>
 <div id="ingest"><div class="linkline"><i data-i="link-2"></i><textarea id="links" rows="1" placeholder="Paste one or more article links" aria-label="Article links, one per line"></textarea><button data-act="import" class="primary">Import<i data-i="arrow-right"></i></button></div>
-<div class="under"><button data-act="fastCreate" id="fastCreate"><i data-i="sparkles"></i>Fast Create</button><button data-act="paste"><i data-i="clipboard"></i>Paste text</button><button data-act="file"><i data-i="file-up"></i>Open file</button><span>or drop files here</span><small id="modeNote"></small></div></div>
+<div class="under"><button data-act="paste"><i data-i="clipboard"></i>Paste text</button><button data-act="file"><i data-i="file-up"></i>Open file</button><span>or drop files here</span><small id="modeNote"></small></div></div>
 <div id="strip"></div>
 <div id="filters"></div><div id="shelf"></div>
 </div></div>
@@ -22,17 +22,17 @@
 <section id="article" hidden></section>
 <div class="designTitle"><div class="switch" id="designNav"></div></div>
 <section class="stylePanel"><h2><span id="stylesTitle">Cover layout</span><button data-act="layouts" class="textbtn">See all<i data-i="chevron-right"></i></button></h2><div id="styles"></div><div id="coverControls"></div></section>
-<section id="colorPanel"></section>
+<section id="rearPanel" hidden></section><section id="colorPanel"></section>
 <section id="insideControls"></section>
 <section id="artPanel"><h2>Cover art<button class="textbtn" data-act="art" title="Upload cover art"><i data-i="image-plus"></i> Upload</button></h2><div id="covers"></div><div id="adjust"></div><button data-act="generate" class="wide generate"><i data-i="sparkles"></i>Create art with Codex</button></section>
-<div class="bottom"><button class="wide" data-act="matchHouse"><i data-i="sparkles"></i>Match YURTUGH</button><button class="wide" data-act="settings"><i data-i="sliders-horizontal"></i>Page settings<i data-i="chevron-right"></i></button></div>
+<div class="bottom"><button class="wide" data-act="fonts"><i data-i="type"></i>Fonts</button><button class="wide" data-act="matchHouse"><i data-i="sparkles"></i>Match YURTUGH</button><button class="wide" data-act="settings"><i data-i="sliders-horizontal"></i>Page settings<i data-i="chevron-right"></i></button></div>
 </aside>
 <div class="studio">
 <div class="tools">
 <div class="row"><button class="icon" data-act="navigator" title="Show or hide navigator"><i data-i="panel-left"></i></button><button class="icon" data-act="panel" title="Show or hide inspector"><i data-i="panel-left"></i></button><span class="divider"></span><div class="switch" id="mode"></div></div>
-<div class="row zoom"><button class="icon" data-act="less" title="Zoom out"><i data-i="minus"></i></button><button id="scale" data-act="fit" title="Fit pages"></button><button class="icon" data-act="more" title="Zoom in"><i data-i="plus"></i></button><span class="divider"></span><button class="icon" data-act="focus" title="Focus preview"></button></div>
+<button data-act="editLayout" id="editLayout"><i data-i="pen-line"></i>Edit layout</button><div class="row zoom"><button class="icon" data-act="less" title="Zoom out"><i data-i="minus"></i></button><button id="scale" data-act="fit" title="Fit pages"></button><button class="icon" data-act="more" title="Zoom in"><i data-i="plus"></i></button><span class="divider"></span><button class="icon" data-act="focus" title="Focus preview"></button></div>
 </div>
-<div id="stage"><div id="scroller"><div id="spread"></div></div><button class="turn prev" data-act="prev" title="Previous page"><i data-i="chevron-left"></i></button><button class="turn next" data-act="next" title="Next page"><i data-i="chevron-right"></i></button></div>
+<div id="editBar" hidden></div><div id="stage"><div id="scroller"><div id="spread"></div></div><button class="turn prev" data-act="prev" title="Previous page"><i data-i="chevron-left"></i></button><button class="turn next" data-act="next" title="Next page"><i data-i="chevron-right"></i></button></div>
 <div class="dock"><button class="pages" id="counter" data-act="grid"></button><div id="thumbs"></div><button id="check" data-act="check"></button></div>
 </div></main><div id="writer"></div></div>
 <dialog><div class="modalTop"><h2 id="dialogTitle"></h2><button class="icon" data-act="close" title="Close"><i data-i="x"></i></button></div><div id="fields"></div><div id="actions"></div></dialog>

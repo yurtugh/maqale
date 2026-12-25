@@ -18,7 +18,7 @@ function publicV4(address) {
     (a === 203 && b === 0 && c === 113)
   )
 }
-export async function readPublic(url, signal, depth = 0) {
+export async function readPublic(url, signal, depth = 0, photo = false) {
   if (
     depth > 4 ||
     url.protocol !== 'https:' ||
@@ -40,8 +40,8 @@ export async function readPublic(url, signal, depth = 0) {
         lookup: (_, opts, cb) => cb(null, address, 4),
         signal,
         headers: {
-          Accept: 'text/html, text/plain;q=0.8',
-          'User-Agent': 'Maqale/0.1 (local article reader)',
+          Accept: photo ? 'image/jpeg,image/png,image/webp' : 'text/html, text/plain;q=0.8',
+          'User-Agent': 'Maqale/0.4 (local article reader)',
           'Accept-Encoding': 'identity',
         },
       },
@@ -54,7 +54,7 @@ export async function readPublic(url, signal, depth = 0) {
         if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
           res.destroy()
           try {
-            resolve(readPublic(new URL(res.headers.location, url), signal, depth + 1))
+            resolve(readPublic(new URL(res.headers.location, url), signal, depth + 1, photo))
           } catch (e) {
             reject(e)
           }
@@ -62,16 +62,22 @@ export async function readPublic(url, signal, depth = 0) {
         }
         if (res.statusCode !== 200)
           return stop('The site returned HTTP ' + res.statusCode + '. Try pasting the article instead.')
-        if (!/^(text\/(html|plain)|application\/xhtml\+xml)/i.test(res.headers['content-type'] || ''))
+        if (photo && !/^image\/(jpeg|png|webp)(?:;|$)/i.test(res.headers['content-type'] || ''))
+          return stop('Unsupported image.')
+        if (
+          !photo &&
+          !/^(text\/(html|plain)|application\/xhtml\+xml)/i.test(res.headers['content-type'] || '')
+        )
           return stop('Choose a webpage with an article.')
         let data = [],
           n = 0
         res.on('data', (chunk) => {
           n += chunk.length
-          if (n > max) return stop('This page exceeds 5 MB. Paste the article instead.')
+          if (n > (photo ? 12000000 : max)) return stop('This page exceeds 5 MB. Paste the article instead.')
           data.push(chunk)
         })
         res.on('end', () => {
+          if (photo) return resolve(Buffer.concat(data))
           const charset = res.headers['content-type'].match(/charset=["']?([\w-]+)/i)?.[1] || 'utf-8'
           let text
           try {

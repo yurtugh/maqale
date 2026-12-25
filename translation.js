@@ -31,7 +31,11 @@ function updateLanguageStatus() {
         '<b>' +
         icon('book-open') +
         'Terjiman</b><span>' +
-        (info.hasRules ? 'Translation rules loaded' : 'Using built-in language rules') +
+        (info.bundled
+          ? 'Bundled Terjiman rules'
+          : info.hasRules
+            ? 'Translation rules loaded'
+            : 'Using built-in language rules') +
         '</span><span>' +
         (info.hasBank
           ? info.count + ' shared terms · ' + info.personal + ' personal choices'
@@ -188,6 +192,7 @@ function queueTranslation(x, show = false) {
   runTranslations()
 }
 function translationFailure(x, error) {
+  autoQueue.delete(x.id)
   if (fastId === x.id) fastId = ''
   Object.assign(x, {
     translating: false,
@@ -209,6 +214,7 @@ function finishTranslation(x) {
   persist(x, false, true)
   refresh()
   if (quick) runBatch(x)
+  else if (autoQueue.delete(x.id)) autoPhotos(x)
   if (openAfter === x.id) {
     openAfter = ''
     if (

@@ -65,3 +65,13 @@ test('long articles retain structural markers, numbers, and continuity across re
   assert.equal(repairs, 1)
   assert.equal(result.body, '## بىر كۈن\n\n2024-يىلى باغچىغا باردۇق.\n\n> قىسقا نەقىل\n\n• بىر تۈر')
 })
+test('a clean Mac receives language rules without the local glossary', async () => {
+  const result = await terjiman([], '/missing-terjiman-user-bank.json')
+  assert.equal(result.info.count, 0)
+  assert.equal(result.info.hasBank, false)
+  const { existsSync } = await import('node:fs')
+  if (existsSync('out/language.txt')) {
+    assert(result.info.bundled)
+    assert(result.rules.length > 1000)
+  }
+})

@@ -2,13 +2,13 @@
   "name": "maqale",
   "productName": "Maqale",
   "description": "An article and magazine studio for YURTUGH",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "UNLICENSED",
   "author": "yurtugh",
   "main": "desktop/main.cjs",
   "scripts": {
-    "build": "node build.cjs",
+    "build": "node build.cjs && node desktop/bundle-rules.mjs",
     "start": "npm run build && electron .",
     "test": "npm run build && node tests/smoke.cjs",
     "pack": "npm run build && node desktop/icon.cjs && electron-builder --mac dir --arm64"
@@ -31,6 +31,8 @@
       "desktop/*.mjs",
       "!desktop/icon.cjs",
       "!desktop/sign.cjs",
+      "!desktop/bundle-rules.mjs",
+      "out/language.txt",
       "out/index.html"
     ],
     "afterPack": "desktop/sign.cjs",

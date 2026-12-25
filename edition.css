@@ -1,0 +1,505 @@
+#desk .libtop #fastCreate {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--onaccent);
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  padding: 10px 17px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+#desk .libtop #fastCreate:hover {
+  filter: brightness(1.1);
+}
+#desk .libtop #language {
+  color: var(--light);
+  font:
+    17px KitabTom,
+    system-ui;
+  white-space: nowrap;
+}
+#sidebar #designNav button {
+  padding-inline: 9px;
+}
+#editLayout {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--alt);
+}
+#editLayout[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--onaccent);
+}
+#editBar {
+  min-height: 44px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--stroke);
+  display: flex;
+  align-items: center;
+  padding: 3px 12px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#editBar > span {
+  margin-inline-end: auto;
+  font-size: 13px;
+  color: var(--light);
+}
+#editBar [data-act='redoMove'] svg {
+  transform: scaleX(-1);
+}
+.layoutMode #spread [data-block] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: 2px dashed #28a8ff88;
+  outline-offset: 1px;
+}
+.layoutMode #spread [data-block]:hover,
+.layoutMode #spread .selectedBlock[data-block] {
+  outline: 3px solid #149fff;
+  cursor: move;
+  box-shadow: 0 0 0 4px #fff9;
+  z-index: 15;
+}
+.layoutMode #spread [data-block] img {
+  pointer-events: none;
+}
+.backForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(510px, 70vw);
+}
+.backForm label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.backForm :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.backForm :is(label:nth-child(3), label:nth-child(4)) {
+  grid-column: 1/-1;
+}
+.backForm textarea {
+  height: 89px;
+}
+#backPreview {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+@media (max-width: 1240px) {
+  .tools .switch span,
+  #editLayout svg {
+    display: none;
+  }
+  .tools .row {
+    gap: 3px;
+  }
+  .libtop .search {
+    min-width: 100px;
+    flex: 1;
+  }
+}
+.langChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 12px;
+  gap: 8px;
+}
+.uyghurUI body,
+.uyghurUI :is(button, label, input, select, textarea, h1, h2, h3, p, small, span, b):not(.paper *, .paper) {
+  font-family:
+    Tor,
+    KitabTom,
+    -apple-system,
+    sans-serif;
+  letter-spacing: 0;
+}
+.uyghurUI :is(#desk, #rail, #sidebar, #navigator, dialog, #sourcepane, #editBar, .libtop, .under) {
+  direction: rtl;
+}
+.uyghurUI :is(.linkline, #links, .project, #fastURL, .paper.en) {
+  direction: ltr;
+}
+.uyghurUI .paper.ug {
+  direction: rtl;
+}
+.uyghurUI #rail button small,
+.uyghurUI #navigator small {
+  margin: 0 auto 0 0;
+}
+.uyghurUI #rail button small,
+.uyghurUI #navigator small {
+  margin-left: 0;
+  margin-right: auto;
+}
+.uyghurUI :is(#sidebar, #rail, #navigator) button {
+  white-space: normal;
+  line-height: 1.5;
+}
+.uyghurUI #navigator button {
+  font-size: 14px;
+}
+.uyghurUI .libtop {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.uyghurUI #work header .return,
+.uyghurUI #work header button {
+  white-space: nowrap;
+}
+.uyghurUI .libtop .search {
+  margin-left: 0;
+  margin-right: auto;
+}
+.uyghurUI .linkline .primary {
+  white-space: nowrap;
+}
+.uyghurUI .tools {
+  padding-inline: 9px;
+}
+.uyghurUI :is(#worktabs, .tools, .switch) {
+  gap: 2px;
+}
+.uyghurUI #editLayout {
+  padding: 6px;
+  font-size: 13px;
+}
+.uyghurUI .under {
+  flex-wrap: wrap;
+}
+.uyghurUI .under small {
+  margin-left: 0;
+  margin-right: auto;
+}
+.uyghurUI .libtop .ghost {
+  padding-inline: 8px;
+}
+.uyghurUI #dialogTitle {
+  min-height: 30px;
+}
+.uyghurUI .caption {
+  text-align: start;
+}
+@media (max-width: 1100px) {
+  .libtop .search {
+    max-width: 145px;
+  }
+  .libtop #libtitle {
+    font-size: 19px;
+  }
+  .libtop [data-act='new'] span {
+    display: none;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  #work .tools .divider {
+    display: none;
+  }
+}
+dialog:has(.backDesign) {
+  width: min(94vw, 896px);
+}
+.backDesign {
+  display: grid;
+  grid-template-columns: minmax(195px, 0.94fr) minmax(280px, 1.2fr);
+  gap: 28px;
+  align-items: center;
+}
+.backDesign .backForm {
+  width: auto;
+}
+.backDesign #rearProof {
+  width: 100%;
+  aspect-ratio: 210/297;
+  box-shadow: 0 5px 18px #0005;
+  direction: ltr;
+}
+.backDesign textarea {
+  height: 120px;
+}
+.backDesign .backFile {
+  grid-column: 1/-1;
+}
+#rearPanel button.primary {
+  background: var(--accent);
+  color: var(--onaccent);
+}
+dialog:has(.photoEditor) {
+  width: min(810px, 94vw);
+}
+.photoEditor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  align-items: center;
+}
+.photoEditor label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.photoEditor select {
+  width: 100%;
+  min-width: 0;
+}
+.photoStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.photoStrip button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--light);
+}
+.photoPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  grid-column: 1/-1;
+}
+.photoPair > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.photoPair img,
+.emptyPhoto {
+  width: 100%;
+  height: min(24vh, 220px);
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--input);
+}
+.emptyPhoto {
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}
+.photoEditor :is(details, .hint, label:has(textarea)) {
+  grid-column: 1/-1;
+}
+.photoEditor textarea {
+  width: 100%;
+  height: 75px;
+}
+.photoEditor pre {
+  white-space: pre-wrap;
+  max-height: 160px;
+  overflow: auto;
+  direction: ltr;
+  font: 13px/1.5 system-ui;
+}
+#sidebar .photoButton {
+  margin-bottom: 16px;
+  color: var(--light);
+  background: var(--alt);
+  border-radius: 10px;
+  padding: 11px 9px;
+}
+.backFile input {
+  font-size: 13px;
+}
+#rearPanel .primary {
+  align-items: center;
+  justify-content: center;
+}
+.photoPair .emptyPhoto svg {
+  width: 42px;
+  height: 42px;
+  opacity: 0.55;
+}
+dialog:has(.welcome) {
+  width: min(850px, 94vw);
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 28px;
+  min-height: 432px;
+}
+.welcomeArt {
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #faf8f2;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px #b8925a55;
+}
+.welcomeArt img {
+  width: 45%;
+  filter: drop-shadow(0 12px 16px #0009);
+}
+.welcomeArt b {
+  font: 600 36px Georgia;
+  text-shadow: 0 1px 8px #000;
+}
+.welcomeArt small {
+  font: 600 11px Georgia;
+  color: #f3d295;
+  letter-spacing: 3px;
+}
+.setupForm h3 {
+  font:
+    600 15px/1.4 Tor,
+    system-ui;
+  margin: 17px 0 8px;
+}
+.setupForm h3:first-child {
+  margin-top: 0;
+}
+.setupForm small,
+.fontForm small {
+  display: block;
+  color: var(--faint);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.setupStyles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.setupStyles button {
+  display: grid;
+  justify-content: stretch;
+  font-size: 12px;
+  padding: 4px;
+  gap: 7px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.setupStyles i {
+  height: 37px;
+  border-radius: 5px;
+  display: block;
+}
+.setupStyles [aria-pressed='true'] {
+  border-color: var(--accent);
+}
+#setupAccount,
+.updates {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 9px 0;
+  font-size: 14px;
+}
+#setupAccount svg {
+  width: 18px;
+  color: var(--light);
+}
+.directory {
+  grid-column: 1/-1;
+  margin: 5px 0;
+}
+.directory button {
+  font-size: 13px;
+}
+.fontForm {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+.fontForm select {
+  width: 100%;
+  margin-top: 6px;
+}
+#fontProof,
+.fontForm small {
+  grid-column: 1/-1;
+}
+#fontProof {
+  background: #faf8f2;
+  color: #1e2318;
+  border-radius: 9px;
+  overflow: hidden;
+  max-height: 325px;
+}
+#fontProof > * {
+  display: block;
+  padding: 7px 16px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-weight: normal;
+}
+#fontProof b {
+  background: #28341d;
+  color: #fff;
+  font-size: 27px;
+}
+#fontProof strong {
+  font-size: 23px;
+}
+#fontProof p {
+  font-size: 20px;
+  margin: 0;
+}
+#fields .setupForm label.updates {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+}
+#fields .setupForm .updates input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.uyghurUI .setupForm label.updates {
+  font-size: 15px;
+}
+.uyghurUI #designNav button {
+  font-size: 13px;
+  padding-inline: 7px;
+}
+#fields .welcomeArt small {
+  color: #e4c082;
+}
+.uyghurUI .backForm label,
+.uyghurUI .photoEditor label {
+  text-align: right;
+}
+#fields .setupForm .updates {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+#fields .setupForm .updates input[type='checkbox'] {
+  width: 15px;
+  flex: none;
+}
+.setupForm .privacy {
+  font-size: 12px;
+  color: var(--faint);
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.photoEditor a {
+  color: var(--light);
+}
+#editBar button[disabled] {
+  opacity: 0.42;
+}

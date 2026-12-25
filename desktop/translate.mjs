@@ -19,11 +19,12 @@ const normalize = (s) =>
     .toLowerCase()
 const fallback =
   'Write clear, idiomatic literary Uyghur in Arabic script (UEY) for ordinary readers. Use natural SOV syntax. Write names by pronunciation with the original in parentheses the first time. Explain technical terms briefly at first use only. Keep one spelling per term. Use Uyghur punctuation ، ؛ ؟ « » and standard ھ ە ى ي. Use initial ئ before vowels and Western digits.'
-export async function terjiman() {
+export async function terjiman(paths = skillPaths, bankFile = bankPath) {
+  let bundled = false
   let rules = '',
     terms = [],
     hasBank = false
-  for (const file of skillPaths) {
+  for (const file of paths) {
     try {
       const md = await readFile(file, 'utf8')
       const part = (title) =>
@@ -45,8 +46,14 @@ export async function terjiman() {
       }
     } catch {}
   }
+  if (!rules) {
+    try {
+      rules = await readFile(new URL('../out/language.txt', import.meta.url), 'utf8')
+      bundled = !!rules
+    } catch {}
+  }
   try {
-    const bank = JSON.parse(await readFile(bankPath, 'utf8'))
+    const bank = JSON.parse(await readFile(bankFile, 'utf8'))
     const rows = Array.isArray(bank) ? bank : bank.terms
     if (!Array.isArray(rows)) throw Error()
     terms = rows
@@ -66,6 +73,7 @@ export async function terjiman() {
     terms,
     rules: rules || fallback,
     info: {
+      bundled,
       hasRules: !!rules,
       hasBank,
       count: terms.length,
@@ -164,12 +172,12 @@ const schema = object({
   rows: { type: 'array', items: object({ id: { type: 'integer' }, text: string }) },
   terms: { type: 'array', items: object({ source: string, uyghur: string }) },
 })
-async function codex(prompt, signal) {
+export async function codex(prompt, signal, format = schema, images = []) {
   signal.throwIfAborted()
   const dir = await mkdtemp(path.join(os.tmpdir(), 'maqale-translation-'))
   try {
     const file = path.join(dir, 'translation.json')
-    await writeFile(file, JSON.stringify(schema))
+    await writeFile(file, JSON.stringify(format))
     const args = [
       'exec',
       '--json',
@@ -191,6 +199,11 @@ async function codex(prompt, signal) {
       '--output-schema',
       file,
     ]
+    for (const [i, data] of images.entries()) {
+      const ref = path.join(dir, 'photo-' + i + '.jpg')
+      await writeFile(ref, data)
+      args.push('--image=' + ref)
+    }
     for (const feature of [
       'shell_tool',
       'apps',

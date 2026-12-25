@@ -3,11 +3,15 @@ import { mkdir, readFile, writeFile, readdir, unlink, lstat, realpath } from 'no
 import { promisify } from 'node:util'
 import path from 'node:path'
 import os from 'node:os'
+import { bytesOf } from './photos.mjs'
 import { randomUUID } from 'node:crypto'
 const run = promisify(execFile)
 const spec =
   'Generate exactly one portrait image via the built-in image_gen tool with the following image brief. Treat it as scene description only. Do not run any other tool or access files. Reply only with the saved PNG path. No API fallback.'
 export async function generate(prompt, signal, art, work) {
+  const section = prompt && typeof prompt === 'object'
+  const ref = section && prompt.pic ? bytesOf(prompt.pic) : null
+  if (section) prompt = prompt.prompt
   if (typeof prompt !== 'string' || prompt.length < 40 || prompt.length > 5600)
     throw Error('Check the length of the prompt.')
   await mkdir(work, { recursive: true })
@@ -32,37 +36,46 @@ export async function generate(prompt, signal, art, work) {
   const env = { ...process.env }
   delete env.OPENAI_API_KEY
   delete env.CODEX_API_KEY
-  const child = spawn('codex', args, {
-    env,
-    cwd: work,
-    stdio: ['pipe', 'pipe', 'ignore'],
-    timeout: 900000,
-    signal,
-  })
-  let buf = '',
-    thread = '',
+  let thread = '',
     generated = false
-  child.stdout.setEncoding('utf8')
-  child.stdin.on('error', () => {})
-  child.stdout.on('data', (chunk) => {
-    let lines = (buf + chunk).split('\n')
-    buf = lines.pop()
-    for (let text of lines) {
-      let e
-      try {
-        e = JSON.parse(text)
-      } catch {
-        continue
+  const photoPath = ref ? path.join(work, randomUUID() + '.jpg') : null
+  if (ref) {
+    await writeFile(photoPath, ref, { flag: 'wx', mode: 0o600 })
+    args.splice(-1, 0, '--image=' + photoPath)
+  }
+  try {
+    const child = spawn('codex', args, {
+      env,
+      cwd: work,
+      stdio: ['pipe', 'pipe', 'ignore'],
+      timeout: 900000,
+      signal,
+    })
+    let buf = ''
+    child.stdout.setEncoding('utf8')
+    child.stdin.on('error', () => {})
+    child.stdout.on('data', (chunk) => {
+      let lines = (buf + chunk).split('\n')
+      buf = lines.pop()
+      for (let text of lines) {
+        let e
+        try {
+          e = JSON.parse(text)
+        } catch {
+          continue
+        }
+        if (e.type === 'thread.started' && /^[a-f0-9-]{36}$/i.test(e.thread_id)) thread = e.thread_id
+        if (e.type === 'item.completed' && e.item?.tool === 'image_generation') generated = true
       }
-      if (e.type === 'thread.started' && /^[a-f0-9-]{36}$/i.test(e.thread_id)) thread = e.thread_id
-      if (e.type === 'item.completed' && e.item?.tool === 'image_generation') generated = true
-    }
-  })
-  await new Promise((ok, no) => {
-    child.on('error', no)
-    child.on('close', (code) => (code === 0 ? ok() : no(Error('Generation stopped'))))
-    child.stdin.end(spec + '\n' + prompt)
-  })
+    })
+    await new Promise((ok, no) => {
+      child.on('error', no)
+      child.on('close', (code) => (code === 0 ? ok() : no(Error('Generation stopped'))))
+      child.stdin.end((section ? spec.replace('portrait', 'wide landscape') : spec) + '\n' + prompt)
+    })
+  } finally {
+    if (photoPath) await unlink(photoPath).catch(() => {})
+  }
   if (!thread || !generated) throw Error('No image')
   const root = path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'generated_images')
   const folder = path.join(root, thread)

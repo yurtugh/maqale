@@ -44,7 +44,7 @@ const assert = require('node:assert/strict')
             }
           })
         })
-        assert.equal(results.length, 22)
+        assert.equal(results.length, 24)
         assert.deepEqual(
           results.filter((x) => x.clash || !x.teasers || (branded && protect && x.narrow)),
           [],
