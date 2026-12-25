@@ -156,47 +156,71 @@ function fontDialog(fonts = validFonts(d.fonts)) {
   })
   preview().catch((e) => fail(e.message))
 }
-async function checkUpdates(manual) {
-  const result = await window.maqale.checkUpdate()
-  if (!manual && (!result.available || dialog.open)) return
-  if (!result.error) localStorage.setItem('updateCheck', String(Date.now()))
+function updatePanel(state) {
+  const labels = {
+    checking: 'Checking for updates…',
+    development: 'Updates are available in installed builds.',
+    current: 'You have the latest release.',
+    available: 'New version available',
+    downloading: 'Downloading update…',
+    verifying: 'Verifying update…',
+    ready: 'Update ready. It will install when you quit Maqale.',
+    idle: 'Automatic updates are off.',
+    error: 'Update unavailable. Your current version is unchanged.',
+  }
+  const extra =
+    state.phase === 'downloading'
+      ? '<progress max="100" value="' + state.percent + '"></progress> ' + state.percent + '%'
+      : ''
+  const action =
+    state.phase === 'ready'
+      ? btn('restartUpdate', 'Restart and update', 'primary')
+      : state.phase === 'available'
+        ? btn('installUpdate', 'Download and install on quit', 'primary')
+        : state.phase === 'error'
+          ? btn('getRelease', 'Open releases', 'ghost')
+          : ''
   popup(
     'Updates',
-    '<p>Maqale ' +
+    '<div id="updatePanel"><b>Maqale ' +
       MAQALE_VERSION +
-      '</p><p>' +
-      (result.available
-        ? 'New version available'
-        : result.empty
-          ? 'No public release yet.'
-          : result.error
-            ? 'Update check unavailable.'
-            : 'You have the latest release.') +
+      (state.version ? ' → ' + esc(state.version) : '') +
+      '</b><p>' +
+      (labels[state.phase] || labels.error) +
       '</p>' +
-      (result.available ? '<b>' + esc(result.tag) + '</b>' : ''),
-    btn('close', 'Close') + btn('getRelease', 'Open releases', 'primary'),
+      extra +
+      '</div>',
+    btn('close', 'Close') + action,
   )
 }
+async function checkUpdates(manual, install = defaults.autoUpdates) {
+  if (!window.maqale?.checkUpdate) return
+  if (manual) updatePanel({ phase: 'checking' })
+  const result = await window.maqale.checkUpdate(install)
+  if (result.phase === 'current') localStorage.setItem('updateCheck', String(Date.now()))
+  if (dialog.open && $('#updatePanel')) updatePanel(result)
+}
 function onFirstLaunch() {
-  setInterval(() => {
+  if (!window.maqale?.fonts) return
+  window.maqale.onUpdate?.((state) => {
+    if (dialog.open && $('#updatePanel')) updatePanel(state)
+    else if (state.phase === 'ready') notice('Update ready. It will install when you quit Maqale.')
+  })
+  const scheduled = () => {
     if (
-      window.maqale?.checkUpdate &&
       defaults.autoUpdates &&
       localStorage.getItem('onboarded') &&
-      !dialog.open &&
-      Date.now() - Number(localStorage.getItem('updateCheck') || 0) > 86400000
+      Date.now() - Number(localStorage.getItem('updateCheck') || 0) > 21600000
     )
       checkUpdates(false)
-  }, 3600000)
-
-  if (!window.maqale?.fonts) return
+  }
+  setInterval(scheduled, 3600000)
   if (!localStorage.getItem('onboarded')) {
     setupDialog()
     return
   }
   document.documentElement.classList.add('setupReady')
-  if (defaults.autoUpdates && Date.now() - Number(localStorage.getItem('updateCheck') || 0) > 86400000)
-    checkUpdates(false)
+  scheduled()
 }
 function setupDialog() {
   const current = document.documentElement.dataset.theme
@@ -234,7 +258,7 @@ function setupDialog() {
       dirLine() +
       '<h3>Codex</h3><div id="setupAccount"></div><p class="privacy">Link translation sends article text, matching terms and image previews to Codex. Adjust image review in Settings.</p><label class="updates"><input type="checkbox" id="autoUpdates" ' +
       (defaults.autoUpdates ? 'checked' : '') +
-      '>Check for updates daily</label></div></div>',
+      '>Download updates automatically and install on quit</label></div></div>',
     btn('finishSetup', 'Open library', 'primary', 'id="finishSetup"'),
   )
   bindDirectory(setupDialog)
@@ -253,10 +277,12 @@ function setupDialog() {
   bindDialog('useEnglish', () => lang(false))
   $('#autoUpdates').onchange = (e) => {
     defaults.autoUpdates = e.target.checked
+    if (!defaults.autoUpdates) window.maqale.cancelUpdate()
     saveDefaults()
   }
   bindDialog('finishSetup', () => {
     localStorage.setItem('onboarded', '1')
+    if (defaults.autoUpdates) checkUpdates(false)
     document.documentElement.classList.add('setupReady')
     close()
     if (document.body.matches('.home')) home()

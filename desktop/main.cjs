@@ -329,6 +329,12 @@ function installMenu(ug) {
 handle('language', (lang) => installMenu(lang === 'ug'))
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
+  require('./updater.cjs').register({
+    handle,
+    app,
+    getWindow: () => win,
+    busy: () => Boolean(job || translationJob || reading),
+  })
   app.on('second-instance', () => {
     if (win) {
       win.restore()

@@ -2,6 +2,21 @@
 
 [Download Maqale for Apple Silicon and Windows x64](https://github.com/yurtugh/maqale/releases/latest)
 
+## 0.5.3 · Automatic updates
+
+Install 0.5.3 once if you have 0.5.2 or earlier. On Apple Silicon, copy Maqale.app to a writable Applications folder on the startup disk. On Windows x64 use the per-user installer.
+
+Maqale checks for stable releases on startup and roughly every six hours while open. It downloads updates in the background and installs them when you quit. On Mac use Command-Q. Settings → Check for updates shows progress and offers Restart and update once ready. Finish any active Codex work first. Settings → Setup lets you turn off automatic downloads and installation.
+
+The app accepts only a signed Maqale release manifest and verifies the downloaded file against its signed SHA-256 digest. This is separate from operating system signing. The Mac package is locally signed without notarization. The Windows installer is unsigned and still needs a Windows runtime test.
+
+### Publishing updates
+
+1. Bump the version in package.json and the lockfile. Build the Apple Silicon DMG with Maqale.app at its root and the x64 NSIS installer. Keep their versioned filenames.
+2. On the release Mac run `node scripts/sign-release.cjs <release-folder>` after both files are final. The Maqale Ed25519 signing key lives outside the repository. Keep an encrypted backup of the key. Never include it in a build or upload it.
+3. Run `node --test tests/updater.cjs` and `node tests/update-mac.cjs <release-folder>` against the packaged build. The latter uses a disposable profile, a simulated older version and the actual signed files.
+4. Upload both installers, SHA256.txt and latest.json to the same GitHub release tagged vX.Y.Z before marking it latest. Verify the public latest/download/latest.json endpoint and both asset digests.
+
 ## 0.5.2 · Magazine typography
 
 English articles use 14 pt Georgia with 22 pt line spacing and 13 pt in narrow columns. Inside pages use the slim YURTUGH running header.
@@ -60,7 +75,7 @@ Use a current Node.js installation on macOS with npm. Run `npm ci` and `npm star
 
 The repository includes a type-only development build. The production pack with the font files, branding, artwork and article excerpts stays on the design Mac. There, run `node collect.cjs` to refresh assets from the local magazine master and adjacent prototype folder. The three local Airborne images are included if present. Set `MAQALE_PORTABLE=1` to exercise the basic build on that Mac.
 
-To package the Mac build, ensure Electron has initialized with `node -p "require('electron')"` and install the Playwright Chromium browser for icon rendering. Run `npm run pack`. The locally signed app is in dist/mac-arm64. This build has no Apple notarization or automatic updates.
+To package the Mac build, ensure Electron has initialized with `node -p "require('electron')"` and install the Playwright Chromium browser for icon rendering. Run `npm run pack`. The locally signed app is in dist/mac-arm64. This build has no Apple notarization.
 
 ## Verification
 

@@ -1080,6 +1080,15 @@ function act(action, button) {
     case 'checkUpdates':
       checkUpdates(true)
       break
+    case 'installUpdate':
+      checkUpdates(true, true)
+      break
+    case 'restartUpdate':
+      flush()
+      window.maqale.restartUpdate().then((result) => {
+        if (result.error) fail('Finish active work before restarting.')
+      })
+      break
     case 'getRelease':
       window.maqale.releases()
       break

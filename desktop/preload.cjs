@@ -2,7 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('maqale', {
   fonts: (pick) => ipcRenderer.invoke('fonts', pick),
   font: (id) => ipcRenderer.invoke('font', id),
-  checkUpdate: () => ipcRenderer.invoke('checkUpdate'),
+  checkUpdate: (install) => ipcRenderer.invoke('checkUpdate', install),
+  onUpdate: (cb) => ipcRenderer.on('updateStatus', (_, state) => cb(state)),
+  restartUpdate: () => ipcRenderer.invoke('restartUpdate'),
+  cancelUpdate: () => ipcRenderer.invoke('cancelUpdate'),
   releases: () => ipcRenderer.invoke('releases'),
   connect: () => ipcRenderer.invoke('connect'),
   getCodex: () => ipcRenderer.invoke('getCodex'),

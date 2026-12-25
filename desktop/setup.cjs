@@ -60,16 +60,6 @@ function register({ handle, app, dialog, shell, getWindow }) {
     if (!stat.isFile() || stat.size > 12000000) throw Error('Unsupported font file.')
     return (await readFile(file)).toString('base64')
   })
-  handle('checkUpdate', async () => {
-    const res = await fetch('https://api.github.com/repos/yurtugh/maqale/releases/latest', {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Maqale' },
-      signal: AbortSignal.timeout(9000),
-    })
-    if (res.status === 404) return { empty: true }
-    if (!res.ok) throw Error('Update check unavailable.')
-    const data = await res.json()
-    return { available: newer(data.tag_name, app.getVersion()), tag: data.tag_name }
-  })
   handle('releases', () => shell.openExternal(latest))
   handle('getCodex', () => shell.openExternal('https://developers.openai.com/codex/cli/'))
   handle('connect', async () => {
