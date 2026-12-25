@@ -79,7 +79,7 @@ function register({ handle, app, dialog, shell, getWindow }) {
     delete env.OPENAI_API_KEY
     delete env.CODEX_API_KEY
     try {
-      await run('codex', ['login'], { timeout: 180000, env })
+      await run(...require('./platform.cjs').command(['login']), { timeout: 180000, env })
       return true
     } catch {
       throw Error('Sign-in did not finish. Check Codex and try again.')

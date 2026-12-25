@@ -10,6 +10,7 @@ const fs = require('node:fs'),
   } finally {
     await b.close()
   }
+  if (process.platform !== 'darwin') return
   fs.mkdirSync('out/icon.iconset', { recursive: true })
   for (let d of [16, 32, 128, 256, 512])
     for (let k of [1, 2])

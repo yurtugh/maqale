@@ -167,7 +167,9 @@ function blockHash(text) {
   for (let i = 0; i < text.length; i++) n = Math.imul(n ^ text.charCodeAt(i), 16777619)
   return (n >>> 0).toString(36)
 }
+const blockPages = new Map()
 function placeBlocks() {
+  blockPages.clear()
   for (const p of pages) {
     const story = p.classList.contains('story')
     const baseKey = story
@@ -188,27 +190,30 @@ function placeBlocks() {
       used.set(name, count + 1)
       const key = baseKey + '-' + name + '-' + count
       el.dataset.block = key
+      blockPages.set(key, p)
       const delta = d.positions?.[key]
       if (delta) el.style.translate = delta[0] + 'px ' + delta[1] + 'px'
     }
-    if (!d.positions) continue
-    const r = p.getBoundingClientRect()
-    const rects = nodes.map((n) => n.getBoundingClientRect())
-    for (const [i, node] of nodes.entries()) {
-      if (!d.positions[node.dataset.block]) continue
-      const a = rects[i]
-      if (a.left < r.left - 1 || a.right > r.right + 1 || a.top < r.top - 1 || a.bottom > r.bottom + 1)
-        issue.push('Moved block outside page ' + (pages.indexOf(p) + 1))
-      if (
-        rects.some(
-          (b, j) =>
-            j !== i &&
-            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 &&
-            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4,
-        )
+    if (d.positions) validatePositions(p, nodes)
+  }
+}
+function validatePositions(p, nodes) {
+  const r = p.getBoundingClientRect()
+  const rects = nodes.map((n) => n.getBoundingClientRect())
+  for (const [i, node] of nodes.entries()) {
+    if (!d.positions[node.dataset.block]) continue
+    const a = rects[i]
+    if (a.left < r.left - 1 || a.right > r.right + 1 || a.top < r.top - 1 || a.bottom > r.bottom + 1)
+      issue.push('Moved block outside page ' + (pages.indexOf(p) + 1))
+    if (
+      rects.some(
+        (b, j) =>
+          j !== i &&
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4,
       )
-        issue.push('Moved blocks overlap on page ' + (pages.indexOf(p) + 1))
-    }
+    )
+      issue.push('Moved blocks overlap on page ' + (pages.indexOf(p) + 1))
   }
 }
 function leaveEditor() {
@@ -257,15 +262,40 @@ function changePositions(next) {
   storePositions(next)
 }
 function storePositions(value) {
+  const prev = d.positions || {}
   d.positions = value
   d.ready = false
   persist(d)
-  const scroller = $('#scroller'),
-    sx = scroller.scrollLeft,
-    sy = scroller.scrollTop
-  render()
-  scroller.scrollLeft = sx
-  scroller.scrollTop = sy
+  // Translation offsets do not affect line layout. Keep measured, visible and thumbnail
+  // copies in sync without repaginating the article or resetting the scroll position.
+  const changed = new Set()
+  for (const key of new Set([...Object.keys(prev), ...Object.keys(value)])) {
+    if (prev[key] === value[key]) continue
+    const pageNode = blockPages.get(key)
+    if (!pageNode) continue
+    const delta = value[key]
+    const transform = delta ? delta[0] + 'px ' + delta[1] + 'px' : ''
+    const index = pages.indexOf(pageNode)
+    for (const parent of [
+      pageNode,
+      $('#spread'),
+      $('#thumbs').children[index],
+      $('#print').children[index],
+    ]) {
+      const n = parent?.querySelector('[data-block="' + key + '"]')
+      if (n) n.style.translate = transform
+    }
+    changed.add(pageNode)
+  }
+  for (const p of changed) {
+    const num = pages.indexOf(p) + 1
+    issue = issue.filter(
+      (msg) => msg !== 'Moved block outside page ' + num && msg !== 'Moved blocks overlap on page ' + num,
+    )
+    validatePositions(p, [...p.querySelectorAll('[data-block]')])
+  }
+  updateChecks()
+  editorTools()
 }
 function layoutAction(fn) {
   if (!editing) return

@@ -120,7 +120,7 @@ async function init() {
   if (navPref !== null)
     document.documentElement.classList.add(navPref === 'true' ? 'hideNavigator' : 'showNavigator')
   $$('[data-i]').forEach((x) => (x.innerHTML = icon(x.dataset.i)))
-  await Promise.all(
+  const fontsReady = Promise.all(
     ['Kitab', 'Basma', 'Display', 'Utuq', 'KitabTom', 'Yazma', 'TorBold', 'Tor'].map((n) =>
       document.fonts.load('22px ' + n, 'ئا').catch(() => null),
     ),
@@ -138,10 +138,10 @@ async function init() {
       }
     })
   } catch {}
-  await loadFonts()
+  await Promise.all([fontsReady, loadFonts()])
   ex = samples()
   recoverDrafts()
-  for (let x of docs) {
+  for (let x of [...docs]) {
     if (x.id === 'sample') x.sampleArt = true
     if (x.translating) {
       translationFailure(x, 'Translation interrupted. Retry from saved text.')
@@ -615,12 +615,7 @@ function draw(reset = false) {
     ' / ' +
     pages.length
   $('#counter').title = 'All pages'
-  $('#check').innerHTML =
-    icon(issue.length ? 'circle-alert' : 'circle-check') +
-    '<span>' +
-    (issue.length ? 'Review' : 'Page checks') +
-    '</span>'
-  $('#check').classList.toggle('warn', !!issue.length)
+  updateChecks()
   $$('.thumb').forEach((b, i) => b.setAttribute('aria-pressed', i >= page && i < page + view))
   if (reset) {
     viewport.scrollTop = 0
@@ -635,10 +630,18 @@ function draw(reset = false) {
         t.clientWidth / 2
   }
 }
+function updateChecks() {
+  $('#check').innerHTML =
+    icon(issue.length ? 'circle-alert' : 'circle-check') +
+    '<span>' +
+    (issue.length ? 'Review' : 'Page checks') +
+    '</span>'
+  $('#check').classList.toggle('warn', !!issue.length)
+}
 function render() {
   flowPages()
   navigatorPanel()
-  $('#print').replaceChildren(...pages.map((p) => p.cloneNode(true)))
+  $('#print').replaceChildren()
   sidebar()
   let strip = $('#thumbs')
   strip.replaceChildren()
@@ -1428,7 +1431,10 @@ function persist(x = d, keepTime = false, protect = false) {
   if (!keepTime && !x.demoCopy && !x.sampleArt && !tuple(x.spec) && !docs.some((a) => a.id === x.id))
     trackCover(x, variedSpec())
   if (!keepTime || !x.time) x.time = Date.now()
-  docs = [x, ...docs.filter((y) => y.id !== x.id)].sort((a, b) => b.time - a.time)
+  const index = docs.findIndex((y) => y.id === x.id)
+  if (index >= 0) docs.splice(index, 1)
+  const insertion = docs.findIndex((y) => y.time <= x.time)
+  docs.splice(insertion < 0 ? docs.length : insertion, 0, x)
   const status = (t) => {
     if (x === d) $$('.sync').forEach((a) => (a.textContent = t))
   }
@@ -1512,10 +1518,12 @@ function rail() {
       'navbtn',
     ) +
     action('preferences', 'Settings', 'settings', 'navbtn') +
-    action('storage', local ? 'Mac library' : 'Offline library', 'hard-drive', 'locality') +
+    action('storage', local ? 'Local library' : 'Offline library', 'hard-drive', 'locality') +
     '</div></div>'
 }
 function home(where = 'library') {
+  previewCache.clear()
+  previewInputs = []
   leaveEditor()
   flush()
   close()
@@ -1620,12 +1628,20 @@ function statusFilters(list) {
     showList()
   }
 }
-function showList() {
-  coverObserver.disconnect()
-  let term = $('#query').value.trim().toLowerCase(),
-    matches = (x) =>
-      !term ||
-      [x.title, x.label, x.sourceTitle, x.source, x.subtitle, x.body].join(' ').toLowerCase().includes(term)
+const textIndex = new WeakMap()
+let priorShelf = null
+function showList(inputOnly = false) {
+  const term = $('#query').value.trim().toLowerCase()
+  const matches = (x) => {
+    if (!term) return true
+    const fields = [x.title, x.label, x.sourceTitle, x.source, x.subtitle, x.body]
+    let cached = textIndex.get(x)
+    if (!cached || fields.some((field, i) => cached.fields[i] !== field)) {
+      cached = { fields, value: fields.join(' ').toLowerCase() }
+      textIndex.set(x, cached)
+    }
+    return cached.value.includes(term)
+  }
   let list =
     mode === 'queue'
       ? queue()
@@ -1645,8 +1661,22 @@ function showList() {
     )
   let samples = ex.filter(matches),
     suggest = mode === 'library' && filter === 'all' && !selecting && samples.length
+  // When typing narrows the query without changing membership, leave cards,
+  // decoded images and scroll anchors alone. The counts above still update.
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+  const reusable = inputOnly === true && priorShelf && visible.length && !selecting && mode !== 'queue'
+  const retainStack = reusable && same(visible, priorShelf.visible)
+  if (retainStack && same(samples, priorShelf.samples)) return
+  const retained = retainStack ? $('#shelf').firstElementChild : null
+  if (!reusable) cardCache = new WeakMap()
+  priorShelf = { visible, samples }
   let root = $('#shelf')
-  root.replaceChildren()
+  if (retained) {
+    while (root.lastElementChild !== retained) root.lastElementChild.remove()
+  } else {
+    coverObserver.disconnect()
+    root.replaceChildren()
+  }
   if (selecting) {
     let div = el('qrow')
     div.innerHTML =
@@ -1663,7 +1693,7 @@ function showList() {
   }
   if (visible.length) {
     if (mode === 'queue') root.insertAdjacentHTML('beforeend', visible.map(queueRow).join(''))
-    else stack(visible)
+    else if (!retained) stack(visible)
   } else if (!suggest || !examples) {
     let empty = el('emptylib')
     empty.innerHTML =
@@ -1746,10 +1776,18 @@ function queueRow(x) {
     '</div>'
   )
 }
+let cardCache = new WeakMap()
 function stack(items) {
   let root = el(listStyle ? 'rows' : 'stacks')
   $('#shelf').append(root)
   for (let x of items) {
+    const reused = cardCache.get(x)
+    if (reused) {
+      root.append(reused)
+      const face = reused.querySelector('.bookface')
+      if (!face.firstChild) coverObserver.observe(face)
+      continue
+    }
     let box = el(listStyle ? 'libraryrow' : 'bookitem')
     let shade =
       { sky: '#34373d', industry: '#3c3028', city: '#403237', field: '#303138', cabin: '#322e2a' }[x.art] ||
@@ -1789,6 +1827,7 @@ function stack(items) {
     if (selected.has(x.id)) box.classList.add('picked')
     root.append(box)
     const target = box.querySelector('.bookface')
+    cardCache.set(x, box)
     cardSources.set(target, x)
     coverObserver.observe(target)
   }
@@ -2144,8 +2183,8 @@ $('#links').onkeydown = (e) => {
     enqueue()
   }
 }
-$('#query').oninput = showList
-$('#query').addEventListener('search', showList)
+$('#query').oninput = () => showList(true)
+$('#query').addEventListener('search', () => showList(true))
 $('#desk').addEventListener('pointerdown', () => document.body.classList.remove('navopen'))
 window.addEventListener('pagehide', flush)
 document.addEventListener('visibilitychange', () => {

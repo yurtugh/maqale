@@ -164,7 +164,7 @@ async function checkUpdates(manual) {
   if (!result.error) localStorage.setItem('updateCheck', String(Date.now()))
   popup(
     'Updates',
-    '<p>Maqale 0.4.1</p><p>' +
+    '<p>Maqale 0.5.0</p><p>' +
       (result.available
         ? 'New version available'
         : result.empty
@@ -206,7 +206,7 @@ function setupDialog() {
       (assets.relief || assets.sky) +
       ')"><img src="' +
       (assets.brass || APPLOGO) +
-      '"><b>Maqale</b><small>YURTUGH　/　0.4</small></div><div class="setupForm"><h3>Interface language</h3><div class="switch">' +
+      '"><b>Maqale</b><small>YURTUGH　/　0.5</small></div><div class="setupForm"><h3>Interface language</h3><div class="switch">' +
       btn('useEnglish', 'English', '', pressed(!ugUI) + ' id="useEnglish" data-no-translate') +
       btn('useUg', 'ئۇيغۇرچە', '', pressed(ugUI) + ' id="useUg" data-no-translate') +
       '</div>' +

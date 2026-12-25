@@ -8,13 +8,8 @@ const run = promisify(execFile)
 const smoke = !app.isPackaged && process.env.MAQALE_TEST_DIR
 if (smoke) app.setPath('userData', smoke)
 app.setName('Maqale')
-process.env.PATH = [
-  '/opt/homebrew/bin',
-  '/usr/local/bin',
-  path.join(app.getPath('home'), '.local/bin'),
-  '/Applications/Codex.app/Contents/Resources',
-  process.env.PATH,
-].join(':')
+const { fileStem, runtime, command: codexCommand } = require('./platform.cjs')
+process.env[runtime.pathKey] = runtime.searchPath
 const page = path.join(__dirname, '../out/index.html')
 const art = path.join(smoke || app.getPath('documents'), 'Maqale', 'Artwork')
 const work = path.join(app.getPath('userData'), 'Image work')
@@ -88,7 +83,7 @@ async function accountStatus() {
   delete env.OPENAI_API_KEY
   delete env.CODEX_API_KEY
   try {
-    const { stdout, stderr } = await run('codex', ['login', 'status'], { timeout: 6000, env })
+    const { stdout, stderr } = await run(...codexCommand(['login', 'status']), { timeout: 6000, env })
     const text = stdout + stderr
     return {
       signedIn: /logged in/i.test(text) && !/not logged/i.test(text) && /chatgpt/i.test(text),
@@ -130,7 +125,7 @@ handle('generate', async (prompt) => {
   if (job) throw Error('A generation is already running.')
   job = new AbortController()
   try {
-    return await generate(prompt, job.signal, art, work)
+    return await generate(prompt, job.signal, art, work, require('electron').nativeImage)
   } catch (e) {
     throw Error(
       job.signal.aborted
@@ -159,7 +154,7 @@ handle('save', async ({ name, ext, data }) => {
       .trim()
       .replace(/^\.+/, '')
       .slice(0, 86) || 'Article'
-  const file = base + ext
+  const file = fileStem(base) + ext
   const result = smoke
     ? { filePath: path.join(smoke, file) }
     : await dialog.showSaveDialog(win, {
@@ -177,7 +172,7 @@ handle('pdf', async (name) => {
   const result = smoke
     ? { filePath: path.join(smoke, 'proof.pdf') }
     : await dialog.showSaveDialog(win, {
-        defaultPath: base + '.pdf',
+        defaultPath: fileStem(base) + '.pdf',
         filters: [{ name: 'PDF', extensions: ['pdf'] }],
       })
   if (result.canceled) return false
@@ -261,20 +256,40 @@ function installMenu(ug) {
         submenu: [
           { role: 'about' },
           { type: 'separator' },
-          { label: ug ? 'تەڭشەكلەر…' : 'Settings…', accelerator: 'Cmd+,', click: command('preferences') },
+          {
+            label: ug ? 'تەڭشەكلەر…' : 'Settings…',
+            accelerator: 'CommandOrControl+,',
+            click: command('preferences'),
+          },
           { type: 'separator' },
-          { role: 'hide' },
+          ...(runtime.win ? [] : [{ role: 'hide' }]),
           { role: 'quit' },
         ],
       },
       {
         label: ug ? 'ھۆججەت' : 'File',
         submenu: [
-          { label: ug ? 'يېڭى ماقالە' : 'New Article', accelerator: 'Cmd+N', click: command('paste') },
-          { label: ug ? 'ھۆججەت ئېچىش…' : 'Open Files…', accelerator: 'Cmd+O', click: command('file') },
-          { label: ug ? 'كۇتۇپخانا' : 'Library', accelerator: 'Cmd+L', click: command('library') },
-          { label: ug ? 'چىقىرىش…' : 'Export…', accelerator: 'Cmd+E', click: command('export') },
-          { label: ug ? 'PDF ساقلاش…' : 'Save PDF…', accelerator: 'Cmd+P', click: command('pdf') },
+          {
+            label: ug ? 'يېڭى ماقالە' : 'New Article',
+            accelerator: 'CommandOrControl+N',
+            click: command('paste'),
+          },
+          {
+            label: ug ? 'ھۆججەت ئېچىش…' : 'Open Files…',
+            accelerator: 'CommandOrControl+O',
+            click: command('file'),
+          },
+          {
+            label: ug ? 'كۇتۇپخانا' : 'Library',
+            accelerator: 'CommandOrControl+L',
+            click: command('library'),
+          },
+          { label: ug ? 'چىقىرىش…' : 'Export…', accelerator: 'CommandOrControl+E', click: command('export') },
+          {
+            label: ug ? 'PDF ساقلاش…' : 'Save PDF…',
+            accelerator: 'CommandOrControl+P',
+            click: command('pdf'),
+          },
           { role: 'close' },
         ],
       },
@@ -282,17 +297,25 @@ function installMenu(ug) {
       {
         label: ug ? 'كۆرۈنۈش' : 'View',
         submenu: [
-          { label: ug ? 'بەتكە ماسلاشتۇرۇش' : 'Fit Pages', accelerator: 'Cmd+0', click: command('fit') },
-          { label: ug ? 'چوڭايتىش' : 'Zoom In', accelerator: 'Cmd+=', click: command('more') },
-          { label: ug ? 'كىچىكلىتىش' : 'Zoom Out', accelerator: 'Cmd+-', click: command('less') },
+          {
+            label: ug ? 'بەتكە ماسلاشتۇرۇش' : 'Fit Pages',
+            accelerator: 'CommandOrControl+0',
+            click: command('fit'),
+          },
+          { label: ug ? 'چوڭايتىش' : 'Zoom In', accelerator: 'CommandOrControl+=', click: command('more') },
+          {
+            label: ug ? 'كىچىكلىتىش' : 'Zoom Out',
+            accelerator: 'CommandOrControl+-',
+            click: command('less'),
+          },
           {
             label: ug ? 'تەڭشەك كۆزنىكى' : 'Toggle Inspector',
-            accelerator: 'Cmd+Option+I',
+            accelerator: 'CommandOrControl+Alt+I',
             click: command('panel'),
           },
           {
             label: ug ? 'يولباشچى' : 'Toggle Navigator',
-            accelerator: 'Cmd+Option+S',
+            accelerator: 'CommandOrControl+Alt+S',
             click: command('navigator'),
           },
           { type: 'separator' },

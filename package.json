@@ -2,7 +2,7 @@
   "name": "maqale",
   "productName": "Maqale",
   "description": "An article and magazine studio for YURTUGH",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "license": "UNLICENSED",
   "author": "yurtugh",
@@ -11,7 +11,8 @@
     "build": "node build.cjs && node desktop/bundle-rules.mjs",
     "start": "npm run build && electron .",
     "test": "npm run build && node tests/smoke.cjs",
-    "pack": "npm run build && node desktop/icon.cjs && electron-builder --mac dir --arm64"
+    "pack": "npm run build && node desktop/icon.cjs && electron-builder --mac dir --arm64 -c.electronDist=node_modules/electron/dist",
+    "pack:win": "npm run build && node desktop/icon.cjs && electron-builder --win nsis --x64 -c.directories.output=dist-windows --publish never"
   },
   "devDependencies": {
     "@mozilla/readability": "^0.6.0",
@@ -41,6 +42,17 @@
       "identity": null,
       "category": "public.app-category.productivity"
     },
-    "electronDist": "node_modules/electron/dist"
+    "win": {
+      "icon": "out/icon.png",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Maqale-Setup-${version}-${arch}.exe",
+      "deleteAppDataOnUninstall": false
+    }
   }
 }

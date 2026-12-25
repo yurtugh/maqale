@@ -76,6 +76,7 @@ function decorateStory(c, doc, n, key) {
 function composeUyghur(flow) {
   if (!flow?.closest('.ug') || flow.closest('.in-dawn')) return
   const range = document.createRange()
+  const batch = []
   for (const p of flow.querySelectorAll('p')) {
     const original = p.textContent
     if (original.length < 48 || original.includes('\u00ad')) continue
@@ -92,8 +93,11 @@ function composeUyghur(flow) {
       return [...parts, word.slice(last)].join('\u00ad')
     })
     if (measured === original) continue
-    const previous = p.offsetHeight
-    p.textContent = measured
+    batch.push({ p, original, measured, previous: p.offsetHeight })
+  }
+  for (const { p, measured } of batch) p.textContent = measured
+  for (const row of batch) {
+    const { p, measured } = row
     const node = p.firstChild
     const top = (i) => {
       range.setStart(node, i)
@@ -113,11 +117,12 @@ function composeUyghur(flow) {
       lines.push(span)
       start = end
     }
-    if (!lines.length) {
-      p.textContent = original
-      continue
-    }
-    p.replaceChildren(...lines, document.createTextNode(measured.slice(start).replaceAll('\u00ad', '')))
-    if (p.offsetHeight > previous + 1 || p.scrollWidth > p.clientWidth + 1) p.textContent = original
+    row.lines = lines
+    lines.push(document.createTextNode(measured.slice(start).replaceAll('\u00ad', '')))
   }
+  for (const { p, lines } of batch) p.replaceChildren(...lines)
+  const failed = batch.filter(
+    ({ p, previous }) => p.offsetHeight > previous + 1 || p.scrollWidth > p.clientWidth + 1,
+  )
+  for (const { p, original } of failed) p.textContent = original
 }

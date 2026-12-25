@@ -5,3 +5,4 @@ assets/
 out/
 tests/output/
 *.log
+dist-windows/
