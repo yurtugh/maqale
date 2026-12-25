@@ -1,75 +1,114 @@
-// Page-level typography is set before pagination and is carried into the static print/export nodes.
+// Keep one publication identity across all nine editions. The variant only changes the story grid.
+function category(doc) {
+  if (doc.sampleArt || doc.id === 'sample') return doc.lang === 'ug' ? 'سۈرەتلىك ماقالە' : 'Photo essay'
+  const text = [doc.title, doc.subtitle, doc.body.slice(0, 900)].join(' ')
+  const pair = /training|lesson|education|مەشىق|تەلىم|ئوقۇتۇش|دەرس/i.test(text)
+    ? ['Training', 'تەلىم ۋە مەشىق']
+    : /technolog|artificial intelligence|تېخنىكا|سۈنئىي ئىدراك/i.test(text)
+      ? ['Technology', 'تېخنىكا']
+      : /history|تارىخ/i.test(text)
+        ? ['History', 'تارىخ']
+        : military(doc)
+          ? ['Military studies', 'ھەربىي تەتقىقات']
+          : ['Article', 'ماقالە']
+  return pair[doc.lang === 'ug' ? 1 : 0]
+}
 function decorateStory(c, doc, n, key) {
-  c.classList.toggle('verso', n % 2 === 0)
-  c.classList.toggle('heading-first', ['classic', 'dawn', 'dossier', 'essay', 'report'].includes(key))
-  const mast = c.querySelector('.running'),
-    folio = c.querySelector('.folio')
-  const brand = mast.querySelector('.logo')
-  const issueName = 'يۇرتۇغ ژۇرنىلى'
+  const brand = branded(doc),
+    mast = c.querySelector('.running')
+  const name = 'يۇرتۇغ ژۇرنىلى'
+  c.classList.toggle('unbranded', !brand)
   if (n === 1) {
-    // Prefer a smaller opening photograph to splitting a long title across pages.
-    const length = Array.from(doc.title || '').length
-    const budget =
-      length +
-      Math.max(0, ((doc.subtitle || '').length - 38) * 0.35) +
-      Math.max(0, ((doc.caption || '').length - 50) * 0.45)
-    c.classList.add(budget > 108 ? 'extended' : budget > 56 ? 'compact' : budget > 28 ? 'medium' : 'short')
+    const length = Array.from(doc.title || '').length + Math.max(0, (doc.subtitle || '').length - 44) * 0.35
+    c.classList.add(length > 108 ? 'extended' : length > 56 ? 'compact' : length > 28 ? 'medium' : 'short')
     if (doc.subtitle?.trim()) {
-      const value = doc.subtitle.trim().replace(/[\x00-\x1F]/g, ' ')
-      c.style.setProperty('--deck', JSON.stringify(value))
-      c.classList.add(/[\u0600-\u06ff]/.test(value) ? 'rtl-deck' : 'latin-deck')
+      const raw = doc.subtitle.trim().replace(/[\x00-\x1f]/g, ' ')
+      c.style.setProperty('--deck', JSON.stringify(rtl(raw) || /^\(.+\)$/.test(raw) ? raw : '(' + raw + ')'))
+      c.classList.add(rtl(raw) ? 'rtl-deck' : 'latin-deck')
     }
-    if (brand) {
-      mast.firstElementChild.textContent = issueName
-      mast.firstElementChild.lang = 'ug'
-      mast.firstElementChild.dir = 'rtl'
-    } else {
-      mast.firstElementChild.remove()
-    }
+    if (brand)
+      mast.innerHTML =
+        '<span lang="ug" dir="rtl">' +
+        name +
+        '</span><div class="imprint"><img src="' +
+        assets.mk +
+        '" alt=""><img src="' +
+        assets.wm +
+        '" alt="YURTUGH"><span dir="rtl">ھەربىي ژۇرنال · ' +
+        new Date().getFullYear() +
+        '</span></div>'
+    const tag = el('sectionTag')
+    tag.textContent = category(doc)
+    if (key === 'report') {
+      const strip = el('reportStrip')
+      const meta = el('reportMeta')
+      const words = count(doc.body)
+      const sections = doc.body.split(/\n/).filter((v) => /^#{1,4}\s/.test(v.trim())).length
+      meta.textContent =
+        doc.lang === 'ug'
+          ? words + ' سۆز' + (sections ? '   ·   ' + sections + ' بۆلەك' : '')
+          : words + ' words' + (sections ? '   ·   ' + sections + ' sections' : '')
+      strip.append(tag, meta)
+      c.querySelector('.flow').append(strip)
+    } else c.querySelector('.flow').append(tag)
+  } else {
+    mast.innerHTML =
+      (brand
+        ? '<div class="runningName" dir="rtl"><img src="' + assets.mk + '" alt="YURTUGH">' + name + '</div>'
+        : '') +
+      '<span dir="auto">' +
+      esc(doc.title) +
+      '</span>'
   }
-  if (['photo', 'essay', 'report'].includes(key)) {
-    if (n > 1 && brand) mast.firstElementChild.textContent = issueName
-    if (key === 'report' && n === 1) {
-      const rail = document.createElement('div')
-      rail.className = 'reportNotes'
-      const parts = doc.body
-        .split(/\n/)
-        .filter((v) => /^#{1,4} /.test(v))
-        .slice(0, 5)
-      for (const [idx, line] of parts.entries()) {
-        const item = document.createElement('div')
-        item.textContent = num(idx + 1) + '   ' + line.replace(/^#+ /, '')
-        rail.append(item)
+  if (brand) c.querySelector('.folio-title').textContent = name + '  ·  ' + doc.title
+}
+// Measure Uyghur syllable boundaries only in composed paragraphs. Keep discretionary
+// breaks out of the editable article, exported text and glossary.
+function composeUyghur(flow) {
+  if (!flow?.closest('.ug')) return
+  const range = document.createRange()
+  for (const p of flow.querySelectorAll('p')) {
+    const original = p.textContent
+    if (original.length < 48 || original.includes('\u00ad')) continue
+    const measured = original.replace(/[ئ-ۿ]{6,}/gu, (word) => {
+      const vowels = Array.from(word.matchAll(/[اەېىوۇۆۈ]/gu), (m) => m.index)
+      let last = 0,
+        parts = []
+      for (let k = 1; k < vowels.length; k++) {
+        const i = vowels[k] - (vowels[k] - vowels[k - 1] > 1 ? 1 : 0)
+        if (i < 3 || word.length - i < 3) continue
+        parts.push(word.slice(last, i))
+        last = i
       }
-      if (parts.length > 1) {
-        c.classList.add('withNotes')
-        c.append(rail)
-      }
+      return [...parts, word.slice(last)].join('\u00ad')
+    })
+    if (measured === original) continue
+    const previous = p.offsetHeight
+    p.textContent = measured
+    const node = p.firstChild
+    const top = (i) => {
+      range.setStart(node, i)
+      range.setEnd(node, i + 1)
+      return range.getBoundingClientRect().top
     }
-  }
-  if (brand && key === 'classic') {
-    folio.querySelector('.folio-title').textContent = doc.title
-    if (n === 1) {
-      const imprint = document.createElement('div')
-      imprint.className = 'imprint'
-      const mark = document.createElement('img'),
-        name = document.createElement('img')
-      mark.src = assets.mk
-      mark.alt = ''
-      name.src = assets.wm
-      name.alt = 'YURTUGH'
-      const year = document.createElement('span')
-      year.dir = 'rtl'
-      year.textContent = 'ھەربىي ژۇرنال · ' + new Date().getFullYear()
-      imprint.append(mark, name, year)
-      brand.replaceWith(imprint)
+    const lines = []
+    let start = 0
+    // Only inspect possible breaks, never divide an Arabic-script grapheme arbitrarily.
+    for (const match of measured.matchAll(/\s+|\u00ad/g)) {
+      const i = match.index,
+        end = i + match[0].length
+      if (!i || end >= measured.length || Math.abs(top(i - 1) - top(end)) < 4) continue
+      const span = el('printLine', 'span')
+      span.textContent = measured.slice(start, end).replaceAll('\u00ad', '')
+      if (match[0] === '\u00ad') span.classList.add('divided')
+      lines.push(span)
+      start = end
     }
+    if (!lines.length) {
+      p.textContent = original
+      continue
+    }
+    p.replaceChildren(...lines, document.createTextNode(measured.slice(start).replaceAll('\u00ad', '')))
+    if (p.offsetHeight > previous + 1 || p.scrollWidth > p.clientWidth + 1) p.textContent = original
   }
-  if (key === 'dossier') {
-    const number = document.createElement('span')
-    number.className = 'edge-folio'
-    number.textContent = c.dataset.page
-    mast.prepend(number)
-  }
-  if (brand && key === 'panorama' && n === 1) brand.src = assets.onDark
 }

@@ -1,6 +1,6 @@
 // Scheme order is stored in backups. Keep the original eight IDs intact.
 const schemes = [
-  ['Olive', '#f5f2e8', '#161b10', '#3e4a2c', '#b8925a', '#e6cfa3'],
+  ['Olive', '#faf8f2', '#1e2318', '#3e4a2c', '#b8925a', '#e6cfa3'],
   ['Dawn', '#fffbf2', '#0d2929', '#125e61', '#c58624', '#ffcf78'],
   ['Graphite', '#fbfbfb', '#161618', '#343438', '#707074', '#e1e1e1'],
   ['Atlantic', '#f4f7fa', '#0b1e30', '#1a4569', '#5e95a7', '#a9e0eb'],
@@ -43,8 +43,8 @@ const series = (id) => Object.keys(collections).find((n) => collections[n].inclu
 const defaults = {
   autoTranslate: true,
   size: 100,
-  interior: 7,
-  palette: 8,
+  interior: 0,
+  palette: 0,
   brand: !!LOCAL_EXCERPTS,
   amount: 3,
   context: true,

@@ -1,6 +1,10 @@
 # Maqale
 
-Version 0.2 adds Photo essay and Color plate covers, plus Photo essay, Long read and Field report interiors. The Mac editor keeps navigation on the left and formatting on the right. Use ⌥⌘S for the navigator, ⌥⌘I for the inspector, and ⌘0 to fit the paper. The default application theme is YURTUGH.
+Version 0.3 brings the nine interiors into the YURTUGH house style. The main edition uses a full-width masthead, framed photography, numbered headings and a central folio. Handbook can build a short section index from headings. Open Inside to choose a separate opening image and adjust its crop.
+
+Fast Create takes one public HTTPS article URL. It runs the Uyghur workflow, selects a composition from headline length, category and section count, and uses the local Codex connection for three image requests. The first successful result is used on the cover and the second on the opening page. This is an editable draft. Check translations, subject placement, image accuracy and page breaks before exporting. Match YURTUGH restyles an existing draft without sending a request.
+
+ The Mac editor keeps navigation on the left and formatting on the right. Use ⌥⌘S for the navigator, ⌥⌘I for the inspector, and ⌘0 to fit the paper. The default application theme is YURTUGH.
 
 Maqale is an Apple Silicon Mac app for creating Uyghur and English magazine articles. Import public HTTPS links or local files, review the extracted text, and edit the article before choosing a cover, interior layout and print palette. Drafts live in the app’s local Library. Use Settings → Library to back up drafts or import a prototype backup.
 
@@ -19,6 +23,8 @@ The repository includes a type-only development build. The production pack with 
 To package the Mac build, ensure Electron has initialized with `node -p "require('electron')"` and install the Playwright Chromium browser for icon rendering. Run `npm run pack`. The locally signed app is in dist/mac-arm64. This build has no Apple notarization or automatic updates.
 
 ## Verification
+
+- With the local production pack, `node tests/fast.cjs` replays an import, translation and three image responses, verifies opening-photo selection and crop, and tests export and reopening.
 
 - With the local production pack, run `node tests/editor.cjs` for the navigator, themes, three PDF proofs and table imports. Run `node tests/covers.cjs` for 88 gallery geometry checks.
 

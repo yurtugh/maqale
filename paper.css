@@ -426,13 +426,10 @@
   height: 4px;
   background: currentColor;
 }
-.paper:not(.sky) .coverhead:has(.logo) .logo,
-.paper.top .coverhead .logo {
-  background: #f5f2e8;
-  padding: 5px 10px;
-}
-.paper.none .coverhead {
-  color: #fff;
+.paper.back .logo {
+  background: none;
+  padding: 0;
+  filter: drop-shadow(0 2px 5px #0008);
 }
 .paper .flow {
   overflow-wrap: anywhere;

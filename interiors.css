@@ -215,33 +215,33 @@
 }
 
 /* YURTUGH. Locked magazine marks, Serqut headline, Yazma sections, shield and number. */
-.paper.story.in-classic {
-  --body-size: 0.685;
+.paper.story.house {
+  --body-size: 0.63;
   --rhythm: 1.95;
   --gap: 3.2mm;
   --heading-gap: 10mm;
   --h-size: 18pt;
-  --title-size: 42pt;
+  --title-size: 38pt;
   --photo: 66mm;
   --quote-size: 18pt;
 }
-.paper.story.in-classic.en {
+.paper.story.house.en {
   --body-size: 0.79;
   --rhythm: 1.72;
   --title-size: 34pt;
   --h-size: 17pt;
   --quote-size: 18pt;
 }
-.in-classic:before {
+.house:before {
   content: '';
   position: absolute;
   inset: 0;
   background: var(--camo, none) center/cover;
-  opacity: 0.4;
+  opacity: 0.83;
   mix-blend-mode: multiply;
   z-index: -1;
 }
-.paper.in-classic .running {
+.paper.house .running {
   top: 0;
   inset-inline: 0;
   height: 14mm;
@@ -250,37 +250,38 @@
   padding: 0 var(--side);
   border-bottom: 0.8mm solid var(--ink);
 }
-.paper.in-classic .running .logo {
+.paper.house .running .logo {
   width: 88px;
 }
-.paper.in-classic .flow {
+.paper.house .flow {
   top: 22mm;
 }
-.paper.in-classic.opener .running {
+.paper.house.opener .running {
   height: 30mm;
   border-bottom-width: 1.2mm;
   direction: rtl;
 }
-.paper.in-classic.opener .running span[lang='ug'] {
+.paper.house.opener .running span[lang='ug'] {
   font-size: 39px;
 }
-.paper.in-classic.opener .running .imprint {
+.paper.house.opener .running .imprint {
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
   column-gap: 13px;
-  direction: ltr;
+  direction: rtl;
 }
-.in-classic .imprint img:first-child {
+.house .imprint img:first-child {
   grid-row: 1/3;
-  width: 62px;
+  height: 21mm;
+  width: auto;
 }
-.in-classic .imprint img:nth-child(2) {
-  width: 115px;
+.house .imprint img:nth-child(2) {
+  width: 24mm;
   align-self: end;
   padding-bottom: 5px;
 }
-.in-classic .imprint span {
+.house .imprint span {
   align-self: start;
   font:
     17px/1.35 KitabTom,
@@ -288,36 +289,36 @@
   text-align: center;
   color: var(--shine);
 }
-.paper.in-classic.opener .flow {
+.paper.house.opener .flow {
   top: 38mm;
 }
-.paper.in-classic .inside img {
+.paper.house .inside img {
   border: 1.2mm solid #fff;
   box-shadow: 0 3px 11px #11140a30;
 }
-.paper.in-classic .inside figcaption {
+.paper.house .inside figcaption {
   margin-top: 8px;
 }
-.paper.in-classic .flow h3.lead {
+.paper.house .flow h3.lead {
   margin-bottom: 24px;
 }
-.paper.in-classic .flow h3.lead:after {
+.paper.house .flow h3.lead:after {
   font-weight: bold;
   margin-top: 7px;
 }
-.paper.in-classic .flow :is(.lead, .lead + .inside) + p {
+.paper.house .flow :is(.lead, .lead + .inside) + p {
   border-inline-start: 5px solid var(--gold);
   padding-inline-start: 5mm;
   color: color-mix(in srgb, var(--ink) 76%, var(--tone));
 }
-.paper.in-classic .flow h3:not(.lead) {
+.paper.house .flow h3:not(.lead) {
   position: relative;
   padding: 0 0 8px;
   padding-inline-start: 53px;
   border-bottom: 1px solid var(--line);
   min-height: 42px;
 }
-.in-classic .flow h3[data-section]:before {
+.house .flow h3[data-section]:before {
   content: attr(data-section);
   position: absolute;
   inset-inline-start: 0;
@@ -330,7 +331,7 @@
   background: var(--tone);
   color: var(--stock);
 }
-.in-classic .flow h3[data-section]:after {
+.house .flow h3[data-section]:after {
   content: '';
   position: absolute;
   inset-inline-start: 31px;
@@ -340,12 +341,12 @@
   background: var(--gold);
   transform: rotate(45deg);
 }
-.paper.in-classic .flow blockquote {
+.paper.house .flow blockquote {
   border-inline-start: 5px solid var(--gold);
   background: color-mix(in srgb, var(--stock) 84%, var(--gold));
   padding: 15px 22px;
 }
-.paper.in-classic .folio {
+.paper.house .folio {
   height: 53px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -355,7 +356,7 @@
   padding: 0;
   border: none;
 }
-.paper.in-classic .folio b {
+.paper.house .folio b {
   font:
     bold 15px/29px Georgia,
     serif;
@@ -364,783 +365,354 @@
   background: var(--tone);
   text-align: center;
 }
-.in-classic .folio:before,
-.in-classic .folio:after {
+.house .folio:before,
+.house .folio:after {
   content: '';
   height: 1px;
   background: var(--tone);
 }
-.in-classic .folio:after {
+.house .folio:after {
   grid-area: 1/3;
 }
-.paper.in-classic .folio-title {
+.paper.house .folio-title {
   grid-column: 1/-1;
   text-align: center;
   max-width: 100%;
   font-family: KitabTom, Georgia, serif;
 }
 
-/* Gazette. Broad engraved nameplate, full-width plate and a paired newspaper measure. */
-.paper.story.in-dawn {
-  --side: 61px;
-  --title-size: 59px;
-  --titleface: Basma, KitabTom, serif;
-  --body-size: 0.66;
-  --rhythm: 1.83;
-  --gap: 11px;
-  --h-size: 25px;
-  --heading-gap: 24px;
-  --sectionface: Basma, serif;
-  --quote-size: 23px;
-  --photo: 277px;
-  --align: center;
+.paper.house .running {
+  direction: rtl;
+  color: #f6efdf;
 }
-.paper.story.in-dawn.en {
-  --body-size: 0.73;
-  --rhythm: 1.55;
-  --titleface: Georgia, serif;
-  --sectionface: Georgia, serif;
-  --title-size: 51px;
-  --h-size: 22px;
-  --quote-size: 21px;
-}
-.paper.in-dawn .running {
-  top: 39px;
-  color: var(--stock);
-  background: var(--tone);
-  padding: 0 18px;
-  height: 47px;
-  border: 0;
-}
-.paper.in-dawn .running .logo {
-  width: 78px;
-}
-.paper.in-dawn .running:not(:has(img)):before {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--shine);
-}
-.paper.in-dawn .flow {
-  top: 107px;
-  column-count: 2;
-  column-rule: 1px solid var(--line);
-  column-gap: 39px;
-  column-fill: balance;
-}
-.paper.in-dawn .flow h3.lead {
-  column-span: all;
-}
-.paper.in-dawn .flow figure {
-  --photo: 227px;
-  break-inside: avoid-column;
-}
-.paper.in-dawn .flow h3.lead {
-  color: var(--tone);
-  text-align: center;
-  border-top: 5px solid var(--ink);
-  padding-top: 20px;
-  margin-bottom: 22px;
-}
-.paper.in-dawn .flow figure {
-  border-bottom: 1px solid var(--tone);
-  padding-bottom: 13px;
-  margin-bottom: 20px;
-}
-.paper.in-dawn .flow h3:not(.lead) {
-  padding-top: 10px;
-  border-top: 2px solid var(--tone);
-  font-weight: normal;
-  break-after: avoid;
-}
-.paper.in-dawn .flow p {
-  text-align: start;
-}
-.paper.in-dawn .flow blockquote {
-  border-block: 1px solid var(--gold);
-  padding: 14px 0;
-  margin: 16px 0;
-}
-.paper.in-dawn .folio {
-  border: 0;
-  border-top: 4px double var(--tone);
-  bottom: 36px;
-}
-.paper.in-dawn .folio b {
-  font:
-    700 20px Georgia,
-    serif;
-}
-
-/* Dispatch. Asymmetric title-and-image spread over one undivided body measure. */
-.paper.story.in-ink {
-  --title-size: 62px;
-  --h-size: 30px;
-  --side: 63px;
-  --photo: 377px;
-  --rhythm: 1.78;
-  --body-size: 0.74;
-  --sectionface: TorBold, Basma, sans-serif;
-  --quote-size: 26px;
-}
-.paper.story.in-ink.en {
-  --body-size: 0.81;
-  --rhythm: 1.62;
-  --titleface: 'Helvetica Neue', Arial, sans-serif;
-  --sectionface: var(--titleface);
-  --title-size: 57px;
-  --h-size: 26px;
-}
-.paper.in-ink .running {
-  top: 39px;
-  padding-top: 12px;
-  border-top: 8px solid var(--ink);
-  border-bottom: 0;
-  height: 56px;
-}
-.paper.in-ink .running .logo {
-  width: 82px;
-}
-.paper.in-ink .flow {
-  top: 113px;
-}
-.paper.in-ink .flow .inside img {
-  filter: grayscale(1) contrast(1.05);
-}
-.paper.in-ink .flow h3.lead {
-  --align: right;
-  background: var(--ink);
-  color: var(--stock);
-  padding: 56px 36px 43px;
-  min-height: 202px;
+.house .runningName {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  border-bottom: 7px solid var(--gold);
-  margin: 0 0 30px;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+  font: 16pt Display;
 }
-.paper.in-ink.en .flow h3.lead {
-  --align: left;
+.house .runningName img {
+  height: 7.5mm;
+  width: auto;
 }
-.paper.in-ink .flow h3.lead:after {
-  color: var(--shine);
-  font-size: 17px;
-  margin-top: 20px;
-}
-.paper.in-ink.opener:is(.short, .medium) .flow .inside:first-child {
-  position: absolute;
-  top: 0;
-  inset-inline-end: 0;
-  width: 47%;
-  margin: 0;
-}
-.paper.in-ink.opener:is(.short, .medium) .flow .inside:first-child + .lead {
-  margin-inline-end: 47%;
-  padding: 26px 26px 32px;
-  min-height: var(--photo);
-}
-.paper.in-ink.opener.medium .flow .inside:first-child + .lead {
-  font-size: 39px;
-}
-.paper.in-ink.opener:is(.short, .medium) .flow .inside:first-child figcaption {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  color: white;
-  background: linear-gradient(transparent, #000e);
-  padding: 64px 18px 15px;
-  margin: 0;
-}
-.paper.in-ink .flow .lead + p {
-  color: var(--tone);
-  font-size: calc(1.05em * var(--body-size));
-  line-height: 1.7;
-  margin-bottom: 25px;
-}
-.paper.in-ink .flow h3:not(.lead) {
-  position: relative;
-  border-top: 3px solid var(--ink);
-  padding-top: 10px;
-  padding-inline-end: 75px;
-  color: var(--ink);
-}
-.in-ink .flow h3[data-section]:after {
-  content: attr(data-section);
-  position: absolute;
-  inset-inline-end: 0;
-  top: 7px;
-  color: var(--tone);
+.paper.house .running > span {
   font:
-    700 30px/1 Helvetica,
-    sans-serif;
-  letter-spacing: -0.06em;
-}
-.paper.in-ink .flow blockquote {
-  font-size: var(--quote-size);
-  position: relative;
-  padding-inline-start: 68px;
-}
-.in-ink .flow blockquote:before {
-  content: '“';
-  position: absolute;
-  inset-inline-start: 0;
-  top: -5px;
-  font:
-    bold 87px/1 Georgia,
+    12pt KitabTom,
+    Georgia,
     serif;
-  color: var(--gold);
+  max-width: 68%;
 }
-.paper.in-ink .folio {
-  border-top: 5px solid var(--ink);
-  color: var(--ink);
-}
-.paper.in-ink .folio b {
-  font:
-    700 22px Helvetica,
-    sans-serif;
-}
-
-/* Journal. Book-like recto and verso margins, delicate running lines and indented prose. */
-.paper.story.in-folio {
-  --side: 106px;
-  --start: 114px;
-  --end: 98px;
-  --photo: 226px;
-  --align: center;
-  --title-size: 58px;
-  --sectionface: Basma, serif;
-  --titleface: Utuq, Basma, serif;
-  --bodyface: Kitab, serif;
-  --body-size: 0.81;
-  --rhythm: 1.84;
-  --gap: 3px;
-  --h-size: 27px;
-}
-.paper.story.in-folio.verso {
-  --start: 98px;
-  --end: 114px;
-}
-.paper.story.in-folio.en {
-  --body-size: 0.84;
-  --rhythm: 1.67;
-  --titleface: Georgia, serif;
-  --sectionface: Georgia, serif;
-  --bodyface: Georgia, serif;
-  --h-size: 25px;
-}
-.paper.in-folio .running {
-  border: 0;
-  justify-content: center;
-  top: 39px;
-  gap: 19px;
-}
-.paper.in-folio .running:after,
-.paper.in-folio .running:before {
-  content: '';
-  height: 1px;
-  flex: 1;
-  background: var(--line);
-}
-.paper.in-folio .running .diamond,
-.paper.in-folio.opener .running span {
-  display: none;
-}
-.paper.in-folio .running .logo {
-  width: 83px;
-}
-.paper.in-folio .flow {
-  top: 104px;
-}
-.paper.in-folio .inside {
-  margin: 0 0 32px;
-}
-.paper.in-folio .inside img {
-  outline: 1px solid var(--gold);
-  outline-offset: 7px;
-}
-.paper.in-folio .inside figcaption {
-  text-align: center;
-  margin-top: 19px;
-}
-.paper.in-folio .flow h3 {
-  text-align: center;
-  color: var(--tone);
-}
-.paper.in-folio .flow h3.lead {
-  padding-bottom: 28px;
-  margin-bottom: 23px;
-  position: relative;
-}
-.paper.in-folio.en .flow h3.lead {
-  font-weight: normal;
-  font-style: italic;
-}
-.paper.in-folio .flow h3.lead:after {
-  margin-top: 9px;
-  font-style: italic;
-}
-.paper.in-folio .flow h3.lead:before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: calc(50% - 4px);
-  width: 8px;
-  height: 8px;
-  background: var(--tone);
-  transform: rotate(45deg);
-  box-shadow:
-    10px -10px 0 -1px var(--gold),
-    -10px 10px 0 -1px var(--gold);
-}
-.paper.in-folio .flow .lead:first-child {
-  padding-top: 53px;
-}
-.paper.in-folio .flow p + p {
-  text-indent: 1.6em;
-}
-.paper.in-folio .flow blockquote {
-  text-align: center;
-  margin: 24px 24px;
-  padding: 12px;
-  border-block: 1px solid var(--gold);
-}
-.paper.in-folio .folio {
-  justify-content: center;
-  border: 0;
-  padding-top: 0;
-  bottom: 36px;
-}
-.paper.in-folio .folio .folio-title {
-  display: none;
-}
-.paper.in-folio .folio b {
-  font:
-    italic 20px Georgia,
-    serif;
-}
-.in-folio .folio:after,
-.in-folio .folio:before {
-  content: '';
-  width: 32px;
-  height: 1px;
-  background: var(--gold);
-}
-
-/* Handbook. Numbered tabs sit outside the reading measure in an annotation column. */
-.paper.story.in-dossier {
-  --start: 158px;
-  --end: 65px;
-  --photo: 248px;
-  --title-size: 54px;
-  --titleface: TorBold, Basma, sans-serif;
-  --sectionface: TorBold, Basma, sans-serif;
-  --body-size: 0.73;
-  --rhythm: 1.83;
-  --gap: 16px;
-  --h-size: 30px;
-  --heading-gap: 33px;
-}
-.paper.story.in-dossier.en {
-  --titleface: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --sectionface: var(--titleface);
-  --title-size: 49px;
-  --h-size: 25px;
-  --body-size: 0.81;
-  --rhythm: 1.62;
-}
-.paper.in-dossier:before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 121px;
-  background: var(--wash);
-  border-inline-end: 1px solid var(--line);
-}
-.paper.in-dossier .running {
-  height: 94px;
-  top: 0;
-  inset-inline: 0;
-  color: var(--stock);
-  background: var(--tone);
-  padding: 0 var(--end) 0 var(--end);
-  padding-inline-start: var(--start);
-  border: 0;
-}
-.paper.in-dossier .running .logo {
-  background: var(--stock);
-  padding: 5px 8px;
-  width: 111px;
-}
-.paper.in-dossier .running .edge-folio {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  width: 122px;
-  height: 94px;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  font:
-    700 46px/1 'Helvetica Neue',
-    Helvetica,
-    sans-serif;
-  letter-spacing: -0.06em;
-  color: var(--shine);
-}
-.paper.in-dossier .flow {
-  top: 140px;
-}
-.paper.in-dossier .flow h3.lead {
-  color: var(--tone);
-  padding: 0 0 22px;
-  border-bottom: 3px solid var(--gold);
-  margin-bottom: 23px;
-}
-.paper.in-dossier .flow h3:not(.lead) {
-  position: relative;
-  padding: 10px 0 0;
-  border-top: 2px solid var(--tone);
-}
-.in-dossier .flow h3[data-section]:before {
-  content: attr(data-section);
-  position: absolute;
-  inset-inline-start: -126px;
-  top: -2px;
-  color: var(--tone);
-  font:
-    700 36px/1 Helvetica,
-    sans-serif;
-  letter-spacing: -0.06em;
-  width: 69px;
-  border-top: 5px solid var(--gold);
-  padding-top: 11px;
-  text-align: start;
-}
-.paper.in-dossier .flow blockquote {
-  background: var(--wash);
-  color: var(--ink);
-  border-inline-start: 7px solid var(--gold);
-  padding: 20px 25px;
-  font: 24px/1.55 var(--sectionface);
-}
-.paper.in-dossier .inside figcaption {
-  background: var(--wash);
-  border-inline-start: 4px solid var(--tone);
-  padding: 10px 16px;
-  margin-top: 0;
-}
-.paper.in-dossier .folio {
-  border-color: var(--tone);
-  padding: 9px 0 0;
-  height: 39px;
-  bottom: 39px;
-}
-.paper.in-dossier .folio b {
-  display: none;
-}
-.in-dossier .folio:after {
-  content: '';
-  width: 44px;
-  height: 7px;
-  background: var(--gold);
-}
-
-/* Feature. The image and headline share one dark field, with a spare matte on text-only openings. */
-.paper.story.in-panorama {
-  --title-size: 73px;
-  --photo: 401px;
-  --sectionface: Display, serif;
-  --h-size: 35px;
-  --body-size: 0.78;
-  --gap: 17px;
-  --rhythm: 1.8;
-}
-.paper.story.in-panorama.en {
-  --titleface: Georgia, serif;
-  --sectionface: Georgia, serif;
-  --title-size: 63px;
-  --h-size: 31px;
-  --body-size: 0.86;
-  --rhythm: 1.62;
-}
-.paper.in-panorama.opener .running {
-  top: 28px;
-  color: var(--stock);
-  border: 0;
-  z-index: 2;
-  padding: 0;
-}
-.paper.in-panorama .flow {
-  inset-inline: 0;
-}
-.paper.in-panorama.opener .flow {
-  top: 0;
-}
-.paper.in-panorama .flow > :not(.inside) {
-  margin-inline: var(--side);
-}
-.paper.in-panorama .inside {
-  position: relative;
-  background: var(--ink);
-  color: var(--stock);
-  margin-bottom: 26px;
-}
-.paper.in-panorama .inside figcaption {
-  padding: 10px var(--side);
-  margin: 0;
-  color: var(--stock);
-  background: var(--tone);
-}
-.paper.in-panorama.opener .inside {
-  margin-bottom: 0;
-}
-.paper.in-panorama.opener .inside:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--ink), transparent 38%, transparent 56%, var(--ink));
-}
-.paper.in-panorama.opener .inside figcaption {
-  position: absolute;
-  z-index: 1;
-  bottom: 9px;
-  inset-inline: 0;
-  background: none;
-  color: var(--stock);
-  text-shadow: 0 1px 4px #000;
-}
-.paper.in-panorama .flow h3.lead {
-  margin: 0 0 32px;
-  background: var(--ink);
-  padding: 7px var(--side) 36px;
-  color: var(--stock);
-  border-bottom: 7px solid var(--gold);
-}
-.paper.in-panorama .flow h3.lead:first-child {
-  padding-top: 145px;
-  background: linear-gradient(125deg, var(--tone), var(--ink) 85%);
-}
-.paper.in-panorama .flow h3.lead:after {
-  color: var(--shine);
-  font-size: 20px;
-}
-.paper.in-panorama .flow h3:not(.lead) {
-  border-inline-start: 7px solid var(--gold);
-  padding-inline-start: 19px;
-}
-.paper.in-panorama .flow blockquote {
-  margin-inline: 0;
-  padding: 24px var(--side);
-  background: var(--tone);
-  color: var(--stock);
-  font-size: 29px;
-}
-.paper.in-panorama .folio {
-  border-color: var(--gold);
-}
-.paper.in-panorama .folio b {
-  font-size: 21px;
-}
-.paper.story .flow blockquote.longQuote {
-  font: normal calc(1em * var(--body-size))/var(--rhythm) var(--bodyface);
-  color: var(--tone);
-  border: 0;
-  border-inline-start: 4px solid var(--gold);
-  padding: 0;
-  padding-inline-start: 19px;
-  margin: 0 0 22px;
-  background: none;
-  break-inside: auto;
-  text-align: justify;
-}
-.paper.story .flow blockquote.longQuote:before {
-  display: none;
-}
-.paper.in-panorama .flow blockquote.longQuote {
-  margin-inline: var(--side);
-}
-.paper.in-dawn .flow blockquote.longQuote {
-  padding-inline-start: 13px;
-  text-align: start;
-}
-/* Editorial editions. The flow is the same box in preview and print. */
-.paper.story:is(.in-photo, .in-essay, .in-report) {
-  --side: 62px;
-  --body-size: 0.72;
-  --rhythm: 1.85;
-  --gap: 14px;
-  --heading-gap: 24px;
-  --title-size: 66px;
-  --h-size: 29px;
-  --photo: 240px;
-  --quote-size: 29px;
-}
-.paper.story:is(.in-photo, .in-essay, .in-report).en {
-  --body-size: 0.79;
-  --rhythm: 1.59;
-  --title-size: 57px;
-}
-.paper.story:is(.in-photo, .in-essay, .in-report) .flow {
-  bottom: 92px;
-}
-.paper.story:is(.in-photo, .in-essay, .in-report) .flow .lead {
-  color: var(--tone);
-}
-.paper.story:is(.in-photo, .in-essay, .in-report) .running {
+.house .imprint {
   direction: rtl;
 }
-.paper.story:is(.in-photo, .in-essay, .in-report) .folio {
-  border-top: 1px solid var(--line);
+.house .imprint span {
+  font-size: 14px;
 }
-.paper.story:is(.in-photo, .in-essay) .flow blockquote:not(.longQuote) {
-  border-block: 1px solid var(--gold);
-  padding: 16px 0;
-  margin: 20px 0;
-  color: var(--tone);
-}
-.paper.in-photo.opener.illustrated .running {
+.paper.house.unbranded .running:empty {
   display: none;
 }
-.paper.in-photo.opener.illustrated .flow {
-  top: 0;
-  inset-inline: 0;
-  padding-inline: var(--side);
-  --photo: 480px;
+.paper.house.unbranded.opener .flow {
+  top: 21mm;
 }
-.paper.in-photo.opener.illustrated .inside {
-  margin-inline: calc(-1 * var(--side));
-  margin-bottom: 24px;
+.house .sectionTag {
+  width: fit-content;
+  background: var(--gold);
+  padding: 3px 17px;
+  font:
+    15px/1.45 KitabTom,
+    Georgia,
+    serif;
+  color: var(--ink);
+  margin: 0 0 11px;
 }
-.paper.in-photo.opener.illustrated .inside figcaption {
-  margin-inline: var(--side);
+.paper.house .flow h3.lead {
+  margin-bottom: 4mm;
 }
-.paper.in-photo:not(.opener) .flow,
-.paper.in-photo.opener:not(.illustrated) .flow {
-  column-count: 2;
-  column-gap: 39px;
-  column-fill: balance;
-  --body-size: 0.69;
-  --rhythm: 1.83;
-  --quote-size: 24px;
-  --h-size: 25px;
+.paper.house .flow p.standfirst {
+  padding-inline-start: 5mm;
+  border-inline-start: 1.4mm solid var(--gold);
+  color: var(--muted);
+  margin-bottom: 5mm;
 }
-.paper.in-photo.en .flow {
-  --body-size: 0.78;
-  --rhythm: 1.62;
+.houseRule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 10px;
+  margin: 15px 0 20px;
 }
-.paper.in-photo .lead {
-  column-span: all;
+.houseRule:before,
+.houseRule:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--tone);
 }
-.paper.in-photo .flow blockquote.longQuote {
+.houseRule:before {
+  margin-inline-end: 5px;
+}
+.houseRule:after {
+  margin-inline-start: 5px;
+}
+.paper.house .flow .inside img {
+  filter: none;
+  object-position: center 46%;
+}
+.paper.house .flow .secondPlate img {
+  height: 300px;
+  object-position: center 36%;
+}
+.paper.house .flow .inside figcaption {
+  font-size: 14px;
+  color: var(--muted);
+}
+.paper.house .flow h3:not(.lead) {
+  font-family: Display, serif;
+  margin-top: 7mm;
+}
+.paper.house .flow h3:first-child {
+  margin-top: 0;
+}
+.paper.house .flow blockquote {
+  font-size: 22px;
+  background: none;
+  padding-block: 6px;
+}
+.paper.house .flow blockquote.longQuote {
   break-inside: auto;
 }
-.paper.in-essay .flow {
-  --photo: 232px;
-  --title-size: 62px;
+.paper.house .flow p {
+  hyphens: manual;
 }
-.paper.in-essay .flow > :is(p, h3:not(.lead), blockquote) {
-  margin-inline-end: 152px;
+.paper.house .folio-title {
+  font-size: 13px;
 }
-.paper.in-essay .flow .inside {
-  position: relative;
+.paper.house.in-dawn {
+  --side: 18mm;
+  --gap: 10px;
+  --rhythm: 1.82;
+  --photo: 210px;
 }
-.paper.in-essay .flow .inside figcaption {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 100%;
-  margin-top: 22px;
-  border-top: 3px solid var(--gold);
-  padding-top: 10px;
-  width: 124px;
-  font-size: 15px;
-  overflow-wrap: anywhere;
+.paper.house.in-dawn .flow h3.lead {
+  text-align: center;
 }
-.paper.in-essay .flow blockquote:not(.longQuote) {
-  border: none;
-  font-size: 32px;
-  line-height: 1.55;
-  padding: 0;
-  margin-inline-end: 0;
+.paper.house.in-dawn .flow h3.lead:after {
+  text-align: center;
 }
-.paper.in-essay.opener:has(figcaption) .flow blockquote:not(.longQuote) {
-  margin-inline-end: 152px;
+.in-dawn .sectionTag {
+  margin-inline: auto;
 }
-.paper.in-essay .flow .inside.fullCaption figcaption {
-  position: static;
-  width: auto;
-  border: none;
-  margin: 4px 0;
-  padding: 0;
+.paper.house.in-ink {
+  --photo: 225px;
+  --gap: 9px;
+  --rhythm: 1.8;
 }
-.paper.in-report {
-  --side: 54px;
+.paper.house.in-ink .flow h3:not(.lead) {
+  background: var(--tone);
+  color: var(--stock);
+  padding-block: 5px;
+  border-bottom: 3px solid var(--gold);
 }
-.paper.in-report .running {
-  border-top: 7px solid var(--tone);
-  height: 59px;
-  padding-top: 8px;
+.paper.house.in-ink .flow h3[data-section]:before {
+  top: 5px;
 }
-.paper.in-report .flow {
-  top: 120px;
-  --h-size: 26px;
-  --title-size: 52px;
-  --photo: 220px;
-  --gap: 13px;
+.paper.house.in-folio {
+  --side: 24mm;
+  --photo: 235px;
+  --gap: 16px;
+  --rhythm: 2;
 }
-.paper.in-report.withNotes .flow {
-  inset-inline-end: 275px;
-}
-.reportNotes {
-  position: absolute;
-  inset-inline-end: 62px;
-  top: 124px;
-  width: 180px;
-  font: 17px/1.65 var(--captionface);
+.paper.house.in-folio .flow h3[data-section]:before {
+  background: transparent;
   color: var(--tone);
-  overflow-wrap: anywhere;
+  font-size: 22px;
 }
-.reportNotes > div {
-  padding: 14px 0;
-  border-top: 2px solid var(--gold);
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.paper.house.in-folio .flow h3[data-section]:after {
+  top: 13px;
+  inset-inline-start: 39px;
 }
-.paper.in-report .flow h3:not(.lead) {
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
+.paper.house.in-dossier {
+  --side: 18mm;
+  --photo: 200px;
+  --gap: 10px;
 }
-.paper.in-report .flow blockquote {
-  padding-inline-start: 18px;
-  border-inline-start: 5px solid var(--gold);
+.paper.house.in-dossier .flow h3:not(.lead) {
+  border-bottom: none;
+  background: var(--wash);
+  padding-block: 5px;
+}
+.paper.house.in-dossier .flow blockquote,
+.paper.house.in-report .flow blockquote {
+  background: var(--wash);
+  border-top: 3px solid var(--gold);
+  padding: 17px;
+}
+.paper.house.in-panorama {
+  --photo: 305px;
+  --title-size: 43pt;
+}
+.paper.house.in-panorama .flow h3.lead {
+  color: var(--tone);
+}
+.paper.house.in-photo {
+  --photo: 341px;
+  --side: 18mm;
+}
+.paper.house.in-photo .flow .secondPlate img {
+  height: 380px;
+}
+.paper.house.in-essay {
+  --side: 23mm;
+  --photo: 220px;
+  --gap: 16px;
+  --rhythm: 2;
+}
+.paper.house.in-essay .flow h3:not(.lead) {
+  border-bottom: none;
+}
+.paper.house.in-essay .flow blockquote {
+  font-size: 26px;
+  padding: 12px 25px;
+}
+.paper.house.in-report {
+  --photo: 215px;
+  --side: 19mm;
+  --rhythm: 1.84;
+}
+.paper.house.in-report .flow h3:not(.lead) {
+  border-top: 2px solid var(--tone);
+  padding-top: 9px;
+  border-bottom: none;
+}
+.paper.house.in-report .flow h3[data-section]:before {
+  background: var(--gold);
+  color: var(--ink);
+}
+.paper.house.in-report .flow h3[data-section]:after {
+  background: var(--tone);
+}
+
+.houseRule .gem {
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.paper.house.en .flow h3:not(.lead) {
+  font-family: Georgia, serif;
+}
+.paper.house:is(.in-folio, .in-essay, .in-dossier) .flow h3:not(.lead) {
+  font-family: var(--sectionface);
+}
+.paper.house .flow h3:not(.lead) {
   font-size: 24px;
 }
-.paper.in-dossier .folio b {
-  display: none;
+.paper.house .flow .standfirst + .houseRule {
+  margin-top: 18px;
 }
-.paper.in-dawn .flow {
-  column-rule: none;
+.house .sectionIndex {
+  border-top: 4px solid var(--gold);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  padding: 14px 22px 19px;
+  margin: 0 0 20px;
+  color: var(--ink);
+  font: 17px/1.8 var(--bodyface);
 }
-.in-photo .secondaryPhoto {
+.house .indexName {
+  font: 23px/1.6 var(--sectionface);
+  color: var(--tone);
+  margin-bottom: 5px;
+}
+.house .indexRow {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 5px 0;
+}
+.house .indexRow span {
+  max-width: 76%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.house .indexRow i {
+  flex: 1;
+  border-bottom: 1px dashed var(--muted);
+}
+.house .indexRow:before {
+  content: attr(data-ref);
+  font: bold 13px/25px Georgia;
+  text-align: center;
+  background: var(--tone);
+  color: var(--stock);
+  width: 33px;
+}
+.house .indexRow:after {
+  content: attr(data-folio);
+  font: bold 15px Georgia;
+  color: var(--tone);
+  width: 33px;
+  text-align: end;
+}
+.house .reportStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-block: 1px solid var(--tone);
+  margin: 0 0 16px;
+}
+.house .reportStrip .sectionTag {
+  margin: 0;
+}
+.house .reportMeta {
+  font:
+    15px KitabTom,
+    Georgia,
+    serif;
+  color: var(--tone);
+}
+.paper.house.in-report .flow p.standfirst {
+  background: var(--wash);
+  padding: 12px 19px;
+  border-inline-start: 5px solid var(--tone);
+}
+.paper.house.in-ink .flow .sectionTag {
+  background: var(--tone);
+  border-inline-end: 7px solid var(--gold);
+  color: var(--stock);
+}
+.paper.house.in-panorama .inside img {
+  border: 0;
+  border-block: 3px solid var(--gold);
+  box-shadow: none;
+}
+.paper.house.in-folio .flow h3.lead {
+  text-align: center;
+}
+.paper.house.in-folio .sectionTag {
+  margin-inline: auto;
+  color: var(--tone);
+  background: transparent;
+  border-block: 1px solid var(--gold);
+}
+.paper.house.in-folio .flow h3.lead:after {
+  text-align: center;
+  font-style: italic;
+}
+.house .printLine {
   display: block;
-  width: 100%;
-  height: 270px;
-  object-fit: cover;
-  object-position: 50% 40%;
-  column-span: all;
-  margin-bottom: 28px;
+  white-space: nowrap;
+  text-align: justify;
+  text-align-last: justify;
 }
-.in-essay .secondaryPhoto {
-  position: absolute;
-  inset-inline-end: 62px;
-  top: 115px;
-  width: 126px;
-  height: 325px;
-  object-fit: cover;
-  object-position: 62% center;
+.house .printLine.divided:after {
+  content: '-';
+  font-family: Georgia;
 }
-.paper.in-essay:has(.secondaryPhoto) .flow blockquote:not(.longQuote) {
-  margin-inline-end: 152px;
+.paper.house .flow .secondPlate img {
+  object-position: 50% 56%;
+}
+.paper.house .flow .portraitPlate img {
+  height: calc(322px * var(--reduce, 1));
 }

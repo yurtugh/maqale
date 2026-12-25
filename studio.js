@@ -180,17 +180,20 @@ function updateInstructions(store) {
   $('#brief').textContent = list.map((s, i) => num(i + 1) + '   ' + directions[i][0] + '\n' + s).join('\n\n')
   return { now, list }
 }
-async function runBatch() {
+async function runBatch(quickDoc = null) {
   if (task || !local) return
-  if (!$('#scene').value.trim()) return fail('Add a subject before generating.')
-  const { now, list } = updateInstructions(true)
-  const doc = d,
-    current = { id: d.id, number: 1, count: list.length, cancel: false, errors: [], completed: [] }
+  if (!quickDoc && fastId) return fail('Fast Create has an image job pending.')
+  if (!quickDoc && !$('#scene').value.trim()) return fail('Add a subject before generating.')
+  const { now, list } = quickDoc
+    ? { now: quickDoc.instructions, list: prompts(quickDoc.instructions) }
+    : updateInstructions(true)
+  const doc = quickDoc || d,
+    current = { id: doc.id, number: 1, count: list.length, cancel: false, errors: [], completed: [] }
   task = current
   pickedArt = 0
   composeView = false
   const completed = current.completed
-  resultsView()
+  if (!quickDoc) resultsView()
   studioButton()
   try {
     for (const [i, prompt] of list.entries()) {
@@ -206,8 +209,27 @@ async function runBatch() {
           continue
         }
         completed.push({ ...r, index: i, zone: now.zone, prompt })
+        if (completed.length === 1 && !quickDoc) delete doc.innerArt
         doc.artOptions = [...completed]
+        if (quickDoc && completed.length === 1 && !doc.pic && doc.art === 'none') {
+          doc.art = 'custom'
+          doc.pic = r.pic
+          doc.protect = true
+          doc.usePhoto = true
+          if (d.id === doc.id) {
+            artURLs()
+            if (!document.body.matches('.home,.writing')) render()
+          }
+        }
+        if (quickDoc && completed.length === 2 && doc.usePhoto && doc.pic === completed[0].pic) {
+          doc.usePhoto = false
+          doc.innerArt = 1
+          if (d.id === doc.id && !document.body.matches('.home,.writing')) render()
+        }
+        if (d.id === doc.id && designTab === 'inside' && !document.body.matches('.home,.writing'))
+          designPanel()
         persist(doc)
+        if (quickDoc && document.body.classList.contains('home')) refresh()
         refreshArt(current)
         if (!dialog.open || !$('.resultsLayout'))
           notice('Image ' + completed.length + ' ready · ' + pretty(doc))
@@ -391,4 +413,68 @@ async function studioAction(fn, v) {
       }
       break
   }
+}
+
+// Only explicit user actions can arm automatic art. Never replay from a backup or restart.
+let fastId = ''
+function quickView() {
+  if (!local) return notice('Open the Mac app to use Fast Create.')
+  if (task || fastId) return notice('Finish the active image or Fast Create job first.')
+  popup(
+    'Fast Create',
+    '<div class="quick"><label>Public article link<input type="url" id="fastURL" placeholder="https://…" value="' +
+      esc($('#links').value.trim()) +
+      '"></label><h3>YURTUGH · A4 magazine</h3><p>Extract the article, translate and proofread it in Uyghur, then choose a cover based on the headline and sections. Existing Uyghur text stays intact.</p><p>Codex receives the cleaned text, matching terms and illustration briefs. This uses your subscription for translation and three ImageGen requests. The first photo goes on the cover and the second inside. Review the other choices before exporting.</p></div>',
+    btn('close', 'Cancel') + btn('createIssue', 'Create article', 'primary'),
+  )
+  $('#fastURL').focus()
+  $('#fastURL').onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      startQuick()
+    }
+  }
+}
+function startQuick() {
+  const value = $('#fastURL').value.trim()
+  if (!value || /\s/.test(value)) return fail('Enter one public article link.')
+  let url
+  try {
+    url = new URL(value.includes('://') ? value : 'https://' + value)
+  } catch {
+    return fail('Enter a valid link.')
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return fail('Use a public HTTPS link.')
+  if (task || fastId) return fail('Another image job is active.')
+  close()
+  $('#links').value = url.href
+  enqueue(true)
+}
+function prepareIssue(x, quick = true) {
+  const sections = teaserText(x).length
+  const long = Array.from(x.title).length > 46
+  const training = ['Training', 'تەلىم ۋە مەشىق'].includes(category(x))
+  const spec = long
+    ? ['B', 'BB', 'BT', 'DI', 'SB', 'G']
+    : training
+      ? ['B', 'BL', 'DG', 'BR', 'SB', 'L']
+      : sections >= 2
+        ? ['R', 'BL', 'SD', 'DI', '2C', 'G']
+        : ['R', 'PE', 'DG', 'BR', 'SB', 'H']
+  Object.assign(x, {
+    brand: true,
+    layout: 0,
+    interior: 0,
+    coverColor: 0,
+    paperColor: 0,
+    linked: true,
+    size: 100,
+    include: true,
+    protect: quick || Boolean(x.protect ?? x.art === 'highland'),
+    tease: sections > 0,
+    pos: x.lang === 'ug' ? 'right' : 'left',
+    ready: false,
+  })
+  trackCover(x, spec)
+  if (quick) x.instructions = cleanInstructions({ ...articlePrompt(x), amount: 3, zone: 'right' })
 }

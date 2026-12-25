@@ -188,6 +188,7 @@ function queueTranslation(x, show = false) {
   runTranslations()
 }
 function translationFailure(x, error) {
+  if (fastId === x.id) fastId = ''
   Object.assign(x, {
     translating: false,
     translationError: error,
@@ -199,9 +200,15 @@ function translationFailure(x, error) {
   if (openAfter === x.id) openAfter = ''
 }
 function finishTranslation(x) {
+  const quick = fastId === x.id
+  if (quick) {
+    fastId = ''
+    prepareIssue(x)
+  }
   x.arrived = true
   persist(x, false, true)
   refresh()
+  if (quick) runBatch(x)
   if (openAfter === x.id) {
     openAfter = ''
     if (

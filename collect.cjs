@@ -20,15 +20,15 @@ for (const name of ['06.jpg', '07.jpg', 'power.jpg', 'highland.jpg', 'excerpts.j
 let img = {
   power: uri('assets/power.jpg'),
   highland: uri('assets/highland.jpg'),
-  mk: mUri('logo-mark.svg'),
+  mk: uri(brand + 'logo/png/yurtugh-icon-on-dark-1024.png', 'image/png'),
   wm: mUri('logo-word.svg'),
-  onDark: uri(brand + 'logo/svg/yurtugh-primary-on-dark-horizontal.svg', 'image/svg+xml'),
+  onDark: uri(brand + 'logo/png/yurtugh-primary-on-dark-horizontal.png', 'image/png'),
   industry: uri('assets/07.jpg'),
   field: uri('assets/06.jpg'),
   sky: uri(air + 'cover_art.jpg'),
   cabin: uri(air + 'back_art.jpg'),
   city: uri(mag + 'liberation-2-years/img/cover.jpg'),
-  shield: uri(brand + 'logo/svg/yurtugh-primary-horizontal.svg', 'image/svg+xml'),
+  shield: uri(brand + 'logo/png/yurtugh-primary-horizontal.png', 'image/png'),
 }
 let fonts = Object.entries({
   KitabTom: master + 'fonts/alkatip.ttf',
@@ -37,7 +37,7 @@ let fonts = Object.entries({
   TorBold: dir + 'Terjiman/app/renderer/fonts/ui/alkatip-tor-tom.ttf',
   Kitab: dir + 'font/ALKATIP Kitab.TTF',
   Basma: dir + 'font/ALKATIPBasmaTom.ttf',
-  Display: air + 'serqut.ttf',
+  Display: master + 'fonts/serqut.ttf',
   Utuq: mag + 'liberation-2-years/utuq.ttf',
 })
   .map(([k, v]) => '@font-face{font-family:' + k + ';src:url(' + uri(v, 'font/ttf') + ')}')
