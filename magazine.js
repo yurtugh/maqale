@@ -248,3 +248,51 @@ function illustrationAction() {
   }
   illustrate(d, false, true, false, true)
 }
+
+// Compare the laid-out reading order to the editable source. Ignore formatting markers,
+// discretionary breaks and whitespace introduced at page boundaries.
+function verifyComposition(doc, pages, warnings) {
+  const normalized = (value) => value.normalize('NFC').replace(/[\s\u00ad]+/gu, '')
+  const story = pages.filter((page) => page.classList.contains('story'))
+  const printed = story
+    .flatMap((page) => [...page.querySelectorAll('.flow > :is(h3,p,blockquote)')].map((n) => n.textContent))
+    .join('')
+  const expected =
+    doc.title +
+    magazineLines(doc.body)
+      .map((s) => s.replace(/^(?:#{1,4}|>)\s+/, ''))
+      .join('')
+  if (normalized(printed) !== normalized(expected))
+    warnings.push('The laid-out article differs from the source. Check the text before export.')
+  const front = pages.find((page) => page.classList.contains('edition'))
+  if (front) {
+    const name = [...front.querySelectorAll('.splitname,.headline')].map((n) => n.textContent).join(' ')
+    if (normalized(name) !== normalized(doc.title))
+      warnings.push('The cover title differs from the article title.')
+  }
+}
+
+// A publication headline is a presentation choice. Keep the source title and all
+// translation rows intact for editing, retranslation, backups, and plain text.
+function publicationTitle(doc) {
+  const title = (doc.title || '').trim()
+  if (doc.headline?.trim()) return doc.headline.trim()
+  if (title.length <= 52) return title
+  const core = title.split(/[:：](?=\s|[ء-ۿ])|\s+[|—–-]\s+/u)[0].trim()
+  if (
+    core.length >= 6 &&
+    core.length <= 52 &&
+    core !== title &&
+    !/^(?:analysis|report|opinion|exclusive|breaking news|explained|update|ئانالىز|تەھلىل)$/iu.test(core)
+  )
+    return core
+  const suggested = doc.translation?.headline?.trim()
+  if (suggested && suggested.length <= 52 && textLang(suggested) === textLang(title)) return suggested
+  // Only cut at a phrase boundary. Never clip a word or invent a missing qualifier.
+  const phrase = title.split(/[,،;؛]|\s+(?:and how|and why|a guide to|an introduction to)\s+/iu)[0].trim()
+  return phrase.length >= 12 && phrase.length <= 52 ? phrase : title
+}
+function publicationCopy(doc) {
+  const title = publicationTitle(doc)
+  return title === doc.title ? doc : { ...doc, title, headline: title }
+}

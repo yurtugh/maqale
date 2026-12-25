@@ -583,3 +583,43 @@ html:not(.layoutMode) #spread [role='button']:focus-visible {
   color: var(--faint);
   margin-top: 9px;
 }
+#copydesk textarea:is(#name, #deck) {
+  field-sizing: content;
+  resize: none;
+  line-height: 1.32;
+  max-height: 28vh;
+  min-height: 2em;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+#copydesk textarea#deck {
+  max-height: 14vh;
+}
+#shelf .caption .cardtitle,
+#shelf .qitem .cardtitle {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#shelf .libraryrow {
+  height: auto;
+  min-height: 76px;
+}
+.headlineChoice {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+#headlineChoice {
+  width: 100%;
+  min-width: 0;
+  font-weight: 500;
+}
+#headlineChoice::placeholder {
+  color: var(--copy);
+  opacity: 1;
+}

@@ -88,6 +88,48 @@ const assert = require('node:assert/strict')
     assert(metrics.size >= 43 && metrics.overflow <= 1 && metrics.font.includes('Georgia'))
     assert.equal(await p.locator('#measure .story').first().getAttribute('dir'), 'ltr')
     await shot('corrected-cover')
+    assert.equal(await p.textContent('#measure .headline'), 'The Orchard System')
+    assert.equal(await p.textContent('#measure .lead'), 'The Orchard System')
+    assert.equal((await p.locator('#measure .flow p').allTextContents()).join('').trim(), story.body.trim())
+    await act('write')
+    assert.equal(await p.inputValue('#name'), title)
+    await p.fill('#headlineChoice', 'Orchards in Transition')
+    await act('design')
+    assert.equal(await p.textContent('#measure .headline'), 'Orchards in Transition')
+    await act('library')
+    await p.reload()
+    await p
+      .locator('#shelf [data-act^="load:"]')
+      .filter({ hasText: 'Orchards in Transition' })
+      .first()
+      .click()
+    assert.equal(await p.textContent('#measure .lead'), 'Orchards in Transition')
+    await act('write')
+    assert.equal(await p.inputValue('#name'), title)
+    await act('library')
+    const longTitle =
+      'Orchards in Spring: ' +
+      'What changes over time in a carefully managed farm — '.repeat(5) +
+      'the final harvest'
+    const body = 'Testing mixed paragraphs in a multi-page article. '.repeat(140)
+    const html =
+      '<article><h1>' +
+      longTitle +
+      '</h1><p>' +
+      body +
+      '</p><h5>Final section</h5><div>This last paragraph must be retained along with the original text.</div></article>'
+    await p.setInputFiles('#open', { name: 'long.html', mimeType: 'text/html', buffer: Buffer.from(html) })
+    await p.waitForSelector('#name')
+    assert.equal(await p.inputValue('#name'), longTitle)
+    assert.match(await p.inputValue('#body'), /This last paragraph must be retained/)
+    await act('design')
+    assert.equal(await p.textContent('#measure .lead'), 'Orchards in Spring')
+    const prose = (await p.locator('#measure .flow p').allTextContents()).join('').replace(/\s+/g, '')
+    assert.equal(
+      prose,
+      (body + 'This last paragraph must be retained along with the original text.').replace(/\s+/g, ''),
+    )
+
     assert.deepEqual(errors, [])
     console.log('English cover and image gap checks passed', metrics)
   } catch (e) {

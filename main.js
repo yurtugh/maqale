@@ -180,6 +180,7 @@ function base(type, doc = d) {
 }
 function cover(doc, back = false) {
   if (!back) return coverPage(doc)
+  doc = publicationCopy(doc)
   const src =
     assets[doc.backStyle === 'topo' ? 'relief' : doc.backStyle === 'patch' ? 'patch' : ''] || backImage(doc)
   const style = src ? doc.backStyle || 'bleed' : 'solid'
@@ -260,6 +261,7 @@ function flowPages() {
     for (const link of p.querySelectorAll('.indexRow'))
       link.dataset.folio = locations.get(link.dataset.ref) || ''
   if (d.back) pages.push(cover(d, true))
+  verifyComposition(publicationCopy(d), pages, issue)
   placeBlocks()
   for (let [i, p] of pages.entries()) {
     let f = p.querySelector('.flow')
@@ -269,6 +271,7 @@ function flowPages() {
 }
 const firstPageComplete = Symbol('page break')
 function layoutStory(d, pages, firstOnly = false) {
+  d = publicationCopy(d)
   let flow,
     n = 0,
     sectionNo = 0
@@ -288,16 +291,7 @@ function layoutStory(d, pages, firstOnly = false) {
     let b = el(cls, tag)
     if (tag === 'h3' && !cls) b.dataset.section = num(++sectionNo)
     b.textContent = s
-    if (cls === 'lead') {
-      b.dir = dir(s)
-      if (d.lang === 'en' && s.length > 48 && /^.{4,55}:\s/.test(s)) {
-        const cut = s.indexOf(':') + 1
-        b.textContent = s.slice(0, cut)
-        const deck = el('storyDeck', 'span')
-        deck.textContent = s.slice(cut)
-        b.append(deck)
-      }
-    }
+    if (cls === 'lead') b.dir = dir(s)
     flow.append(b)
     if (cls === 'lead') {
       const start = parseFloat(getComputedStyle(b).fontSize)
@@ -534,7 +528,7 @@ function sidebar() {
     '</div><div class="meta"><b class="truncate" dir="' +
     (d.lang === 'ug' ? 'rtl' : 'ltr') +
     '">' +
-    esc(d.title) +
+    esc(publicationTitle(d)) +
     '</b><div class="sub">' +
     (d.lang === 'ug' ? 'Uyghur' : 'Left to right') +
     ' &nbsp;·&nbsp; ' +
@@ -728,6 +722,23 @@ function extract(html, url = '') {
     }
     if (block.childElementCount) table.replaceWith(block)
   }
+  // Some publishers use plain divs or line breaks for parts of the article.
+  // Retain those paragraphs in reading order alongside semantic headings and lists.
+  const articleRoot = doc.querySelector('[itemprop="articleBody"]') || doc.querySelector('article')
+  if (articleRoot) {
+    for (const box of articleRoot.querySelectorAll('div,section')) {
+      if (
+        box.closest('li,blockquote,figure,table') ||
+        box.querySelector('div,section,p,h1,h2,h3,h4,h5,h6,blockquote,li,figure,table,pre,img')
+      )
+        continue
+      const text = box.textContent.trim()
+      if (text.length < 35 || box.querySelector('a')?.textContent.trim() === text) continue
+      const paragraph = doc.createElement('p')
+      paragraph.append(...box.childNodes)
+      box.replaceWith(paragraph)
+    }
+  }
   let parsed
   try {
     parsed = new Readability(doc.cloneNode(true), { charThreshold: 100, maxElemsToParse: 50000 }).parse()
@@ -735,15 +746,36 @@ function extract(html, url = '') {
   let root = parsed?.content
     ? new DOMParser().parseFromString(parsed.content, 'text/html').body
     : doc.querySelector('article,main')
+  if (articleRoot) {
+    const textOf = (node) => node.textContent.replace(/\s+/g, ' ').trim()
+    const kept = root ? textOf(root) : ''
+    const missing = [...articleRoot.querySelectorAll('p,li,blockquote,pre')].some((node) => {
+      const text = textOf(node)
+      return text.length > 0 && !kept.includes(text) && !node.closest('.newsletter,.related,form,nav,footer')
+    })
+    if (missing || !root) root = articleRoot
+  }
   if (!root) throw Error('No article body found. Paste the text instead.')
-  title =
-    title || parsed?.title || doc.title.split(/ [|–—] /)[0] || (url ? new URL(url).hostname : 'Untitled')
+  for (const br of root.querySelectorAll('br')) br.replaceWith(doc.createTextNode(' '))
+  // Keep complete headlines, including punctuation, and strip only an identified site suffix.
+  const site = doc.querySelector('meta[property="og:site_name"]')?.content || parsed?.siteName
+  const full = doc.title.trim()
+  const suffix =
+    site && [' | ', ' – ', ' — ', ' - '].map((sep) => sep + site).find((end) => full.endsWith(end))
+  title = (
+    title ||
+    (suffix ? full.slice(0, -suffix.length) : full) ||
+    parsed?.title ||
+    (url ? new URL(url).hostname : 'Untitled')
+  )
+    .trim()
+    .replace(/\s+/g, ' ')
   let lines = [],
     trailing = false
-  for (let node of root.querySelectorAll('p,h1,h2,h3,h4,li,blockquote,figcaption,pre')) {
+  for (let node of root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,pre,dt,dd')) {
     if (node.parentElement.closest('li,blockquote,figcaption')) continue
     let s = node.textContent.trim().replace(/\s+/g, ' ')
-    if (!s || s === title) continue
+    if (!s || (s === title && node.tagName.startsWith('H') && !lines.length)) continue
     if (node.tagName.startsWith('H'))
       trailing =
         /^(further reading|read next|more stories|recommended (for you|articles)|related (content|stories|posts|articles)|you may also like|about the author|more from .{1,65})[: ]*$/i.test(
@@ -768,6 +800,7 @@ function extract(html, url = '') {
   }
   let body =
     lines.join('\n\n') || (!root.querySelector('p,h1,h2,li,blockquote') ? root.textContent.trim() : '')
+  if (title.length > 600) throw Error('Article title exceeds 600 characters.')
   if (body.length < 35) throw Error('Too little readable text. Paste the article or try a saved page.')
   return {
     imageCandidates: candidates(
@@ -777,7 +810,7 @@ function extract(html, url = '') {
       title,
       lines.filter((line) => line.startsWith('## ')).map((line) => line.slice(3)),
     ),
-    title: title.slice(0, 220),
+    title,
     sourceLanguage: (doc.documentElement.lang || parsed?.lang || '')
       .toLowerCase()
       .split(/[-_]/)[0]
@@ -896,7 +929,7 @@ function output(raw = false) {
     '<!doctype html><html lang="' +
     d.lang +
     '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-    esc(d.title) +
+    esc(publicationTitle(d)) +
     '</title><style>' +
     $('#paper').textContent +
     articleFontCSS(d) +
@@ -913,11 +946,11 @@ async function print(pdf = false) {
   await document.fonts.ready
   await Promise.all([...target.querySelectorAll('img')].map((i) => i.decode().catch(() => null)))
   if (pdf) {
-    const result = await window.maqale.pdf(d.title)
+    const result = await window.maqale.pdf(publicationTitle(d))
     if (result?.error) notice(result.error)
     else if (result) notice('PDF saved')
   } else {
-    document.title = d.title
+    document.title = publicationTitle(d)
     window.print()
   }
 }
@@ -926,7 +959,7 @@ window.onbeforeprint = () => {
     flush()
     flowPages()
     $('#print').replaceChildren(...pages.map((p) => p.cloneNode(true)))
-    document.title = d.title
+    document.title = publicationTitle(d)
   }
 }
 window.onafterprint = () => {
@@ -1358,7 +1391,8 @@ const state = (x) =>
           : x.ready
             ? 'ready'
             : 'draft'
-const pretty = (x) => x.label || x.title || 'Untitled article'
+const pretty = (x) =>
+  (x.example || x.demoCopy ? x.label : '') || publicationTitle(x) || x.label || 'Untitled article'
 const labelsFor = {
   fail: 'Failed',
   working: 'Importing',
@@ -1437,6 +1471,7 @@ function recoverDrafts() {
           'ready',
           'pending',
           'label',
+          'headline',
           'time',
         ])
           x[k] =
@@ -1676,7 +1711,7 @@ function showList(inputOnly = false) {
   const term = $('#query').value.trim().toLowerCase()
   const matches = (x) => {
     if (!term) return true
-    const fields = [x.title, x.label, x.sourceTitle, x.source, x.subtitle, x.body]
+    const fields = [x.title, publicationTitle(x), x.label, x.sourceTitle, x.source, x.subtitle, x.body]
     let cached = textIndex.get(x)
     if (!cached || fields.some((field, i) => cached.fields[i] !== field)) {
       cached = { fields, value: fields.join(' ').toLowerCase() }
@@ -1961,7 +1996,20 @@ function workHead(w) {
   $('.sync').textContent = db ? 'Saved' : 'Session only'
   document.title = pretty(d) + ' · Maqale'
 }
+function lengthProblem(doc) {
+  if (doc.title.length > 600) return 'Title exceeds 600 characters. The full text is still in the editor.'
+  if ((doc.subtitle || '').length > 240)
+    return 'Subtitle exceeds 240 characters. The full text is still in the editor.'
+  if (doc.body.length > 150000)
+    return 'Article exceeds 150,000 characters. The full text is still in the editor.'
+  return ''
+}
 function valid() {
+  const problem = lengthProblem(d)
+  if (problem) {
+    notice(problem)
+    return false
+  }
   if (d.body.trim() && d.title.trim()) return true
   notice('Add a title and article text first.')
   return false
@@ -1988,6 +2036,7 @@ function writeView() {
       ? '<a href="' + esc(source) + '" target="_blank" rel="noreferrer">' + esc(source) + '</a>'
       : esc(source || (d.demoCopy ? 'Example copy' : 'Local text'))) +
     '</p>' +
+    '<label class="headlineChoice">Magazine headline<input id="headlineChoice" dir="auto" maxlength="120" data-no-translate></label>' +
     translationPanel(d) +
     (d.original
       ? '<details open><summary>Original text</summary>' +
@@ -2028,11 +2077,11 @@ function writeView() {
     '<select id="direction" aria-label="Text direction"><option value="auto">Auto direction</option><option value="ug">Right to left</option><option value="en">Left to right</option></select><span class="sync">' +
     (db ? 'Saved' : 'Session only') +
     '</span></div>' +
-    '<div class="papertext"><input id="name" aria-label="Title" placeholder="Article title" maxlength="220"><input id="deck" placeholder="Cover subtitle (optional)" aria-label="Cover subtitle" maxlength="135">' +
+    '<div class="papertext"><textarea id="name" aria-label="Title" placeholder="Article title" rows="1"></textarea><textarea id="deck" placeholder="Cover subtitle (optional)" aria-label="Cover subtitle" rows="1"></textarea>' +
     (sampleDoc
       ? '<input id="cap" aria-label="Photo caption" placeholder="Photo caption" maxlength="180">'
       : '') +
-    '<textarea id="body" maxlength="150000" aria-label="Article text" placeholder="Write or paste your article here…"></textarea></div>' +
+    '<textarea id="body" aria-label="Article text" placeholder="Write or paste your article here…"></textarea></div>' +
     '<div class="writefooter"><span id="wordcount"></span><div class="group">' +
     (d.pending && queue().some((x) => x.pending && x !== d)
       ? btn('approve', 'Approve & design', 'ghost') +
@@ -2049,6 +2098,8 @@ function writeView() {
       $(sel).value = d[key] || ''
       $(sel).oninput = inputChange
     }
+  $('#headlineChoice').value = d.headline || ''
+  $('#headlineChoice').oninput = inputChange
   $('#direction').value = d.direction || 'auto'
   $('#direction').onchange = inputChange
   direction()
@@ -2056,6 +2107,7 @@ function writeView() {
   if (!d.title) $('#name').focus()
 }
 function direction() {
+  $('#headlineChoice').placeholder = publicationTitle({ title: $('#name').value, translation: d.translation })
   let val = $('#direction').value
   d.lang = val === 'auto' ? (rtl($('#name').value + $('#body').value.slice(0, 160)) ? 'ug' : 'en') : val
   for (let a of $$('#writer input,#writer textarea'))
@@ -2073,10 +2125,15 @@ function flush() {
   clearTimeout(changeTimer)
   if (!dirty || !$('#body')) return
   dirty = false
-  if ($('#name').value !== d.title) d.label = ''
+  if ($('#name').value !== d.title) {
+    d.label = ''
+    if (d.translation) delete d.translation.headline
+    if ($('#headlineChoice').value === d.headline) $('#headlineChoice').value = ''
+  }
+  d.headline = $('#headlineChoice').value.trim()
   Object.assign(d, {
-    title: $('#name').value,
-    subtitle: $('#deck').value,
+    title: $('#name').value.replace(/[\r\n]+/g, ' '),
+    subtitle: $('#deck').value.replace(/[\r\n]+/g, ' '),
     body: $('#body').value,
     direction: $('#direction').value,
     ready: false,
@@ -2262,7 +2319,8 @@ function cleanDraft(o) {
     typeof o.body !== 'string' ||
     typeof o.title !== 'string' ||
     o.body.length > 150000 ||
-    o.title.length > 220
+    o.title.length > 600 ||
+    String(o.subtitle || '').length > 240
   )
     throw Error('Invalid Maqale article.')
   const choice = (v, list, def) => (list.includes(v) ? v : def)
@@ -2277,8 +2335,9 @@ function cleanDraft(o) {
     ...translationData(o),
     sourceLanguage: String(o.sourceLanguage || '').slice(0, 3),
     title: o.title,
+    headline: typeof o.headline === 'string' ? o.headline.slice(0, 120) : '',
     body: o.body,
-    subtitle: String(o.subtitle || '').slice(0, 135),
+    subtitle: String(o.subtitle || ''),
     source: String(o.source || ''),
     layout: choice(o.layout, [0, 1, 2], 0),
     lang: choice(o.lang, ['ug', 'en'], 'en'),
@@ -2321,6 +2380,7 @@ function merge(items) {
       docs.some(
         (y) =>
           y.title === x.title &&
+          (y.headline || '') === (x.headline || '') &&
           y.body === x.body &&
           y.source === x.source &&
           y.art === x.art &&
@@ -2368,9 +2428,16 @@ async function files(arr) {
         let content
         if (/\.html?$/i.test(file.name)) content = extract(text)
         else if (/\.(md|txt)$/i.test(file.name)) {
-          let lines = text.trim().split('\n'),
-            title = lines.length > 1 ? lines.shift().replace(/^#\s*/, '') : file.name.replace(/\.[^.]+$/, '')
-          content = { title: title.slice(0, 220), body: lines.join('\n') }
+          let lines = text.trim().split(/\r?\n/),
+            title =
+              lines.length > 1 && (lines[0].startsWith('# ') || lines[0].length <= 600)
+                ? lines.shift().replace(/^#\s*/, '')
+                : file.name.replace(/\.[^.]+$/, '')
+          if (title.length > 600) {
+            lines.unshift(title)
+            title = file.name.replace(/\.[^.]+$/, '')
+          }
+          content = { title, body: lines.join('\n') }
         } else throw Error('Open an HTML, TXT, MD or Maqale file.')
         if (content.body.length > 150000) throw Error('Article exceeds 150,000 characters.')
         x = {
@@ -2533,7 +2600,7 @@ function libraryAction(fn, val, button) {
       break
     case 'copy': {
       let y = cloneDoc(x)
-      y.title = (y.title + ' (copy)').slice(0, 220)
+      y.headline = publicationTitle(y) + ' (copy)'
       persist(y)
       launch(y)
       break

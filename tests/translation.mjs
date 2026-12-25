@@ -75,3 +75,28 @@ test('a clean Mac receives language rules without the local glossary', async () 
     assert(result.rules.length > 1000)
   }
 })
+test('a compact publication headline is independent of the full title and article rows', async () => {
+  const full = 'ئۆسۈملۈكلەر دۇنياسى ۋە ئۇلارنىڭ مۇھىتقا بولغان تەسىرى ھەققىدە بىر تەتقىقات'
+  const short = 'ئۆسۈملۈكلەر دۇنياسى'
+  const body = 'تەتقىقات 2026 يىلى نەشر قىلىندى.'
+  const result = await translate(
+    {
+      title: 'The plant kingdom and the influence of plants on the environment',
+      body: 'The research appeared in 2026.',
+    },
+    {
+      profile: { rules: 'Uyghur', terms: [], info: { model: 'test' } },
+      call: async () => ({
+        headline: short,
+        rows: [
+          { id: 0, text: full },
+          { id: 1, text: body },
+        ],
+        terms: [],
+      }),
+    },
+  )
+  assert.equal(result.title, full)
+  assert.equal(result.body, body)
+  assert.equal(result.translation.headline, short)
+})
