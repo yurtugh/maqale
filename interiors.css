@@ -244,7 +244,7 @@
 .paper.house .running {
   top: 0;
   inset-inline: 0;
-  height: 14mm;
+  height: 11mm;
   background: var(--tone);
   color: var(--stock);
   padding: 0 var(--side);
@@ -390,7 +390,7 @@
   align-items: center;
   gap: 2mm;
   white-space: nowrap;
-  font: 16pt Display;
+  font: 13pt/1.2 Display;
 }
 .house .runningName img {
   height: 7.5mm;

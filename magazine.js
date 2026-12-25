@@ -52,8 +52,7 @@ function magazineLines(body) {
       return [...blocks, line]
     })
 }
-function pictureAnchors(doc) {
-  const lines = magazineLines(doc.body)
+function pictureAnchors(doc, lines = magazineLines(doc.body)) {
   const points = [{ section: 0, pos: 0, name: doc.title, context: lines.slice(0, 3).join(' ') }]
   const paras = []
   let offset = 0
@@ -69,16 +68,25 @@ function pictureAnchors(doc) {
       paras.push({ line: i, pos: offset, name: line.slice(0, 65), context: line })
     offset += line.length + 2
   }
-  // Supply extra anchors only for long stretches without a real heading.
+  // Both lists are ordered. Keep heading IDs stable by appending extra anchors after them.
+  const headingCount = points.length
+  let heading = 0
+  let lastExtra = -Infinity
   for (const para of paras) {
-    if (!points.some((p) => Math.abs(p.pos - para.pos) < 2400))
-      points.push({ ...para, section: points.length })
+    while (heading < headingCount && points[heading].pos <= para.pos - 2400) heading++
+    if (heading < headingCount && points[heading].pos < para.pos + 2400) continue
+    if (para.pos - lastExtra < 2400) continue
+    points.push({ ...para, section: points.length })
+    lastExtra = para.pos
   }
   return points
 }
+function pictureGoal(doc) {
+  return Math.min(6, Math.max(1, Math.ceil(doc.body.length / 4200)))
+}
 function picturePlan(doc) {
   const anchors = pictureAnchors(doc)
-  const goal = Math.min(6, Math.max(1, Math.ceil(doc.body.length / 4200)))
+  const goal = pictureGoal(doc)
   const used = new Set(
     (doc.photos || [])
       .filter((a) => a.mode !== 'off' && a[a.mode] && a.section < anchors.length)

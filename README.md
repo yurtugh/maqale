@@ -1,5 +1,11 @@
 # Maqale
 
+[Download Maqale for Apple Silicon and Windows x64](https://github.com/yurtugh/maqale/releases/latest)
+
+## 0.5.2 · Magazine typography
+
+English articles use 14 pt Georgia with 22 pt line spacing and 13 pt in narrow columns. Inside pages use the slim YURTUGH running header.
+
 In Text, **Magazine headline** sets the short title used on the cover, inside pages and library cards. Leave it blank to use the automatic suggestion. Maqale keeps the complete title, separate subtitle and article body in the editable project. The translation pass can suggest a concise Uyghur headline separately from the full translation. The plain text export retains the complete title.
 
 ## 0.5.1 · Magazine composition
