@@ -2,7 +2,6 @@ const { readFile, writeFile, readdir, lstat } = require('node:fs/promises')
 const path = require('node:path')
 const { execFile } = require('node:child_process')
 const run = require('node:util').promisify(execFile)
-const latest = 'https://github.com/yurtugh/maqale/releases/latest'
 function newer(candidate, current) {
   const parsed = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(candidate)
   if (!parsed) return false
@@ -60,7 +59,6 @@ function register({ handle, app, dialog, shell, getWindow }) {
     if (!stat.isFile() || stat.size > 12000000) throw Error('Unsupported font file.')
     return (await readFile(file)).toString('base64')
   })
-  handle('releases', () => shell.openExternal(latest))
   handle('getCodex', () => shell.openExternal('https://developers.openai.com/codex/cli/'))
   handle('connect', async () => {
     if (signing) throw Error('Sign-in is already in progress.')

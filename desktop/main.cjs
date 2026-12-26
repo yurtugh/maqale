@@ -120,13 +120,21 @@ handle('artwork', async () => {
 })
 handle('generate', async (prompt) => {
   if (job) throw Error('A generation is already running.')
-  await requireAccount()
-  const { generate } = await import('./imagegen.mjs')
-  if (job) throw Error('A generation is already running.')
+  const target = win.webContents
+  const stage = (value) => {
+    if (!target.isDestroyed()) target.send('imageStage', value)
+  }
   job = new AbortController()
+  let connected = false
   try {
-    return await generate(prompt, job.signal, art, work, require('electron').nativeImage)
+    stage('connecting')
+    await requireAccount()
+    connected = true
+    const { generate } = await import('./imagegen.mjs')
+    job.signal.throwIfAborted()
+    return await generate(prompt, job.signal, art, work, require('electron').nativeImage, stage)
   } catch (e) {
+    if (!connected && !job.signal.aborted) throw e
     throw Error(
       job.signal.aborted
         ? 'Cancelled'

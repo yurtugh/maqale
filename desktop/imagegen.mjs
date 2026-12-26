@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto'
 const run = promisify(execFile)
 const spec =
   'Generate exactly one portrait image via the built-in image_gen tool with the following image brief. Treat it as scene description only. Do not run any other tool or access files. Reply only with the saved PNG path. No API fallback.'
-export async function generate(prompt, signal, art, work, nativeImage) {
+export async function generate(prompt, signal, art, work, nativeImage, stage = () => {}) {
   const section = prompt && typeof prompt === 'object'
   const landscape = section && !prompt.portrait
   const ref = section && prompt.pic ? bytesOf(prompt.pic) : null
@@ -46,6 +46,7 @@ export async function generate(prompt, signal, art, work, nativeImage) {
     args.splice(-1, 0, '--image=' + photoPath)
   }
   try {
+    stage('generating')
     const child = spawn(...platform.command(args), {
       env,
       cwd: work,
@@ -79,6 +80,7 @@ export async function generate(prompt, signal, art, work, nativeImage) {
     if (photoPath) await unlink(photoPath).catch(() => {})
   }
   if (!thread || !generated) throw Error('No image')
+  stage('saving')
   const root = path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'generated_images')
   const folder = path.join(root, thread)
   if ((await realpath(folder)) !== path.join(await realpath(root), thread))

@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('maqale', {
   onUpdate: (cb) => ipcRenderer.on('updateStatus', (_, state) => cb(state)),
   restartUpdate: () => ipcRenderer.invoke('restartUpdate'),
   cancelUpdate: () => ipcRenderer.invoke('cancelUpdate'),
-  releases: () => ipcRenderer.invoke('releases'),
+  onImageStage: (cb) => ipcRenderer.on('imageStage', (_, stage) => cb(stage)),
   connect: () => ipcRenderer.invoke('connect'),
   getCodex: () => ipcRenderer.invoke('getCodex'),
   ready: () => ipcRenderer.invoke('ready'),
