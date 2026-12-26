@@ -18,7 +18,7 @@ The app accepts only a signed Maqale release manifest and verifies the downloade
 
 ### Publishing updates
 
-1. Bump the version in package.json and the lockfile. Build the Apple Silicon DMG with Maqale.app at its root and the x64 NSIS installer. Keep their versioned filenames.
+1. Run `npm run check:security` to review dependency advisories and test the updater, platform paths and translation. Bump the version in package.json and the lockfile. Build the Apple Silicon DMG with Maqale.app at its root and the x64 NSIS installer. Keep their versioned filenames.
 2. On the release Mac run `node scripts/sign-release.cjs <release-folder>` after both files are final. The Maqale Ed25519 signing key lives outside the repository. Keep an encrypted backup of the key. Never include it in a build or upload it.
 3. Run `node --test tests/updater.cjs` and `node tests/update-mac.cjs <release-folder>` against the packaged build. The latter uses a disposable profile, a simulated older version and the actual signed files.
 4. Upload both installers, SHA256.txt and latest.json to the same GitHub release tagged vX.Y.Z before marking it latest. Verify the public latest/download/latest.json endpoint and both asset digests.

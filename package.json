@@ -12,7 +12,8 @@
     "start": "npm run build && electron .",
     "test": "npm run build && node tests/smoke.cjs",
     "pack": "npm run build && node desktop/icon.cjs && electron-builder --mac dir --arm64 -c.electronDist=node_modules/electron/dist",
-    "pack:win": "npm run build && node desktop/icon.cjs && electron-builder --win nsis --x64 -c.directories.output=dist-windows --publish never"
+    "pack:win": "npm run build && node desktop/icon.cjs && electron-builder --win nsis --x64 -c.directories.output=dist-windows --publish never",
+    "check:security": "npm audit --package-lock-only && node --test tests/updater.cjs tests/platform.cjs tests/translation.mjs"
   },
   "devDependencies": {
     "@mozilla/readability": "^0.6.0",
