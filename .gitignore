@@ -6,3 +6,25 @@ out/
 tests/output/
 *.log
 dist-windows/
+
+# Local credentials and signing material
+.env*
+!.env.example
+.dev.vars*
+*.key
+*.pem
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+*.kdbx
+*.user.js
+*.sqlite*
+.npmrc
+.netrc
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+local.properties
