@@ -623,3 +623,61 @@ html:not(.layoutMode) #spread [role='button']:focus-visible {
   color: var(--copy);
   opacity: 1;
 }
+#updateReady[hidden],
+#replaceImage[hidden] {
+  display: none;
+}
+.photoFrame {
+  position: relative;
+  isolation: isolate;
+}
+.photoFrame .photoSample {
+  display: block;
+}
+.imageWork {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: rgba(9, 14, 9, 0.72);
+  border-radius: 11px;
+  color: #fff9e9;
+  backdrop-filter: blur(3px);
+  text-align: center;
+}
+.imageWork b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.imageWork time {
+  color: #f1d099;
+  font:
+    500 14px/1.2 ui-monospace,
+    monospace;
+}
+.imageWork span {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #ffffff35;
+  border-top-color: #efc482;
+  border-radius: 50%;
+  animation: imageTurn 1s linear infinite;
+  margin-bottom: 4px;
+}
+@keyframes imageTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .imageWork span {
+    animation: none;
+  }
+}
+.imageHint {
+  color: var(--faint);
+  font-size: 13px;
+  line-height: 1.4;
+}

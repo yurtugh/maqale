@@ -176,9 +176,9 @@ function updatePanel(state) {
     state.phase === 'ready'
       ? btn('restartUpdate', 'Restart and update', 'primary')
       : state.phase === 'available'
-        ? btn('installUpdate', 'Download and install on quit', 'primary')
+        ? btn('installUpdate', 'Update', 'primary')
         : state.phase === 'error'
-          ? btn('getRelease', 'Open releases', 'ghost')
+          ? btn('checkUpdates', 'Retry', 'primary')
           : ''
   popup(
     'Updates',
@@ -203,6 +203,8 @@ async function checkUpdates(manual, install = defaults.autoUpdates) {
 function onFirstLaunch() {
   if (!window.maqale?.fonts) return
   window.maqale.onUpdate?.((state) => {
+    const badge = $('#updateReady')
+    badge.hidden = state.phase !== 'ready'
     if (dialog.open && $('#updatePanel')) updatePanel(state)
     else if (state.phase === 'ready') notice('Update ready. It will install when you quit Maqale.')
   })

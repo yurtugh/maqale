@@ -370,6 +370,40 @@ async function referenceJPEG(img) {
   ctx.drawImage(photo, 0, 0, canvas.width, canvas.height)
   return canvas.toDataURL('image/jpeg', 0.9)
 }
+const imageStages = {
+  preparing: 'Preparing your photo…',
+  connecting: 'Connecting to Codex…',
+  generating: 'Generating your image…',
+  saving: 'Saving your image…',
+}
+function showImageWork(request) {
+  const { dialog: input } = request
+  const box = input.closest('.simplePhoto')
+  const overlay = el('imageWork')
+  overlay.innerHTML = '<span aria-hidden="true"></span><b role="status"></b><time dir="ltr"></time>'
+  box.querySelector('.photoFrame').append(overlay)
+  input.disabled = true
+  if ($('#restoreImage')) $('#restoreImage').disabled = true
+  const hint = el('imageHint', 'small')
+  hint.textContent = 'You can close this window and keep working.'
+  box.append(hint)
+  request.paint = () => {
+    const label = overlay.querySelector('b')
+    if (label.dataset.stage !== request.stage) {
+      label.dataset.stage = request.stage
+      label.textContent = imageStages[request.stage]
+    }
+    const seconds = Math.floor((Date.now() - request.start) / 1000)
+    overlay.querySelector('time').textContent =
+      Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  }
+  request.paint()
+}
+window.maqale?.onImageStage?.((stage) => {
+  if (!photoTask?.direct || !Object.hasOwn(imageStages, stage)) return
+  photoTask.stage = stage
+  photoTask.paint?.()
+})
 function changeImage(img) {
   const doc = d,
     key = img.dataset.slot,
@@ -380,9 +414,9 @@ function changeImage(img) {
   const active = photoTask?.direct === key && photoTask.id === doc.id
   popup(
     'Change image',
-    '<div class="simplePhoto"><img class="photoSample" src="' +
+    '<div class="simplePhoto"><div class="photoFrame"><img class="photoSample" src="' +
       img.src +
-      '" alt=""><div class="housePhoto">' +
+      '" alt=""></div><div class="housePhoto">' +
       icon('sparkles') +
       '<b>YURTUGH</b><small>Codex · ImageGen</small></div><textarea id="changePrompt" dir="auto" rows="3" maxlength="960" placeholder="What should change? (optional)"></textarea></div>',
     (existing ? btn('restoreImage', 'Restore original', 'ghost', 'id="restoreImage"') : '') +
@@ -405,8 +439,8 @@ function changeImage(img) {
   }
   if (active) {
     input.value = photoTask.text
-    input.disabled = true
     photoTask.dialog = input
+    showImageWork(photoTask)
     bindDialog('stopImage', () => {
       photoTask.cancel = true
       window.maqale.cancel()
@@ -419,7 +453,12 @@ function changeImage(img) {
   bindDialog('replaceImage', async () => {
     if (photoTask || task || fastId) return fail('ImageGen is busy.')
     const request = { id: doc.id, direct: key, dialog: input, text: input.value.trim() }
+    $('#warning')?.remove()
+    request.start = Date.now()
+    request.stage = 'preparing'
     photoTask = request
+    showImageWork(request)
+    const ticker = setInterval(() => request.paint(), 1000)
     submit.disabled = input.disabled = true
     const stop = el('ghost', 'button')
     stop.textContent = 'Cancel'
@@ -429,8 +468,7 @@ function changeImage(img) {
       if (request.started) window.maqale.cancel()
       close()
     }
-    if ($('#restoreImage')) $('#restoreImage').disabled = true
-    submit.textContent = 'Changing image…'
+    submit.hidden = true
     try {
       const pic = await referenceJPEG(img)
       if (request.cancel) return
@@ -452,6 +490,8 @@ function changeImage(img) {
             'Keep the subject clear of the upper and lower text areas. No cover text.',
           )
       request.started = true
+      request.stage = 'connecting'
+      request.paint()
       const r = await window.maqale.generate({ pic, prompt, portrait })
       if (request.cancel) return
       if (r.error || !jpeg(r.pic)) throw Error(r.error || 'ImageGen failed.')
@@ -461,11 +501,13 @@ function changeImage(img) {
     } catch (e) {
       if (request.cancel) return
       if (request.dialog.isConnected && dialog.open) {
+        photoTask = null
         changeImage(img)
         $('#changePrompt').value = request.text
         fail(e.message)
       } else notice(e.message)
     } finally {
+      clearInterval(ticker)
       if (photoTask === request) photoTask = null
     }
   })

@@ -2,6 +2,12 @@
 
 [Download Maqale for Apple Silicon and Windows x64](https://github.com/yurtugh/maqale/releases/latest)
 
+## 0.5.4 · Image progress and in-app updates
+
+Change image shows the current processing step and elapsed time. Close the dialog to work while Codex runs, or choose Cancel to stop it. Reopen the same photo to see its progress. A failed request keeps the prompt editable.
+
+An Update button appears in the library when a verified update is ready. It restarts Maqale to install. You can also let the update install on quit. Failed checks can be retried in Settings without opening a browser.
+
 ## 0.5.3 · Automatic updates
 
 Install 0.5.3 once if you have 0.5.2 or earlier. On Apple Silicon, copy Maqale.app to a writable Applications folder on the startup disk. On Windows x64 use the per-user installer.

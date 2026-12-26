@@ -8,13 +8,18 @@ const fs = require('node:fs'),
     await app.evaluate(({ ipcMain }, sample) => {
       ipcMain.removeHandler('generate')
       globalThis.requests = []
-      ipcMain.handle('generate', async (_, input) => {
+      ipcMain.handle('generate', async (e, input) => {
+        e.sender.send('imageStage', 'generating')
+        if (globalThis.rejectNext) {
+          globalThis.rejectNext = false
+          return { error: 'Retry this image' }
+        }
         globalThis.requests.push({
           prompt: input.prompt,
           portrait: input.portrait,
           ref: input.pic.slice(0, 23),
         })
-        await new Promise((ok) => setTimeout(ok, 150))
+        await new Promise((ok) => setTimeout(ok, globalThis.requests.length === 1 ? 2600 : 150))
         return { pic: sample }
       })
     }, sample)
@@ -23,7 +28,21 @@ const fs = require('node:fs'),
     await p.locator('#spread .edition').click()
     await p.waitForSelector('#changePrompt')
     assert.equal(await p.inputValue('#changePrompt'), '')
+    await app.evaluate(() => {
+      globalThis.rejectNext = true
+    })
+    await p.fill('#changePrompt', 'Cloudy skies')
     await act('replaceImage')
+    await p.waitForSelector('#warning')
+    assert.equal(await p.inputValue('#changePrompt'), 'Cloudy skies')
+    assert(await p.isEnabled('#replaceImage'))
+    await act('replaceImage')
+    await p.waitForSelector('.imageWork b[data-stage=generating]')
+    await p.waitForFunction(() => document.querySelector('.imageWork time')?.textContent === '0:01')
+    await p.locator('dialog').screenshot({ path: 'tests/output/image-busy.png' })
+    await p.keyboard.press('Escape')
+    await p.locator('#spread .edition').click()
+    await p.waitForSelector('.imageWork b[data-stage=generating]')
     await p.waitForSelector('dialog', { state: 'hidden' })
     assert.equal((await p.getAttribute('#spread .full', 'src')) === sample, true)
     await p.locator('#spread .edition').click()

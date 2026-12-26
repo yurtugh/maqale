@@ -700,7 +700,7 @@ function extract(html, url = '') {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const excluded = []
   const skip =
-    'nav,footer,aside,form,button,dialog,[hidden],[aria-hidden=true],[role=navigation],.byline,[rel=author],.author,.publisher,.publication,.advertisement,.ad,.ads,.promo,.sponsored,.related,.share,.social,.subscribe,.newsletter,.comments,.cookie-banner,[itemprop=author],[itemprop=publisher],.ad-container,.ad-wrapper,.post-meta,.author-info,header:not(article header,main header)'
+    'nav,footer,aside,form,button,dialog,[hidden],[aria-hidden=true],[role=navigation],.byline,[rel=author],.author,.publisher,.publication,.advertisement,.ad,.ads,.promo,.sponsored,.related,.related-content,.related-articles,.share,.social,.subscribe,.newsletter,.comments,.cookie-banner,[itemprop=author],[itemprop=publisher],.ad-container,.ad-wrapper,.post-meta,.author-info,header:not(article header,main header)'
   let first = doc.querySelector('article h1,main h1') || doc.querySelector('h1'),
     title = first?.textContent.trim() || doc.querySelector('meta[property="og:title"]')?.content || ''
   doc.querySelectorAll('script,style,template,noscript,svg,iframe,object').forEach((x) => x.remove())
@@ -777,7 +777,8 @@ function extract(html, url = '') {
   let lines = [],
     trailing = false
   for (let node of root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,pre,dt,dd')) {
-    if (node.parentElement.closest('li,blockquote,figcaption')) continue
+    // Keep photo captions attached to their source images, not to unrelated generated plates.
+    if (node.matches('figure figcaption') || node.parentElement.closest('li,blockquote,figcaption')) continue
     let s = node.textContent.trim().replace(/\s+/g, ' ')
     if (!s || (s === title && node.tagName.startsWith('H') && !lines.length)) continue
     if (node.tagName.startsWith('H'))
@@ -1086,11 +1087,11 @@ function act(action, button) {
     case 'restartUpdate':
       flush()
       window.maqale.restartUpdate().then((result) => {
-        if (result.error) fail('Finish active work before restarting.')
+        if (result.error) {
+          if (!dialog.open) updatePanel({ phase: 'ready' })
+          fail('Finish active work before restarting.')
+        }
       })
-      break
-    case 'getRelease':
-      window.maqale.releases()
       break
     case 'backSettings':
       backSettings()
